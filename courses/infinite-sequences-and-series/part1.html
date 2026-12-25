@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CH.11 — Part I: Foundations (11.1 Sequences & 11.2 Series)</title>
+
+  <!-- Typography: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX 0.16.11 for crisp LaTeX math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. COMPOSABLE DESIGN SYSTEM TOKENS (Consistent with index.html)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --bg-hover: #f8fafc;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      /* Part I Primary Accent: Refined Blue / Indigo */
+      --accent-primary: #2563eb;
+      --accent-primary-soft: rgba(37, 99, 235, 0.10);
+
+      /* Semantic Category Accents (Light) */
+      --cat-def: #2563eb;
+      --cat-def-soft: rgba(37, 99, 235, 0.10);
+      --cat-thm: #059669;
+      --cat-thm-soft: rgba(5, 150, 105, 0.10);
+      --cat-prf: #7c3aed;
+      --cat-prf-soft: rgba(124, 58, 237, 0.10);
+      --cat-exm: #d97706;
+      --cat-exm-soft: rgba(217, 119, 6, 0.10);
+      --cat-exc: #e11d48;
+      --cat-exc-soft: rgba(225, 29, 72, 0.10);
+
+      /* Module Dot Tokens */
+      --dot-p1: #2563eb;
+      --dot-p2: #0d9488;
+      --dot-p3: #d97706;
+      --dot-p4: #7c3aed;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.12);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 9999px;
+
+      --header-h: 56px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --transition-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition-flip: 440ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0b1120;
+      --bg-surface: #111827;
+      --bg-elevated: #1e293b;
+      --bg-hover: #172033;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+
+      /* Part I Primary Accent (Dark) */
+      --accent-primary: #60a5fa;
+      --accent-primary-soft: rgba(96, 165, 250, 0.15);
+
+      /* Semantic Category Accents (Dark) */
+      --cat-def: #60a5fa;
+      --cat-def-soft: rgba(96, 165, 250, 0.15);
+      --cat-thm: #34d399;
+      --cat-thm-soft: rgba(52, 211, 153, 0.15);
+      --cat-prf: #c084fc;
+      --cat-prf-soft: rgba(192, 132, 252, 0.15);
+      --cat-exm: #fbbf24;
+      --cat-exm-soft: rgba(251, 191, 36, 0.15);
+      --cat-exc: #fb7185;
+      --cat-exc-soft: rgba(251, 113, 133, 0.15);
+
+      --dot-p1: #60a5fa;
+      --dot-p2: #2dd4bf;
+      --dot-p3: #fbbf24;
+      --dot-p4: #c084fc;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ==========================================================================
+       2. STICKY TOP NAVIGATION BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .brand-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-primary);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .module-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .module-nav::-webkit-scrollbar { display: none; }
+
+    .nav-pill {
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-pill:hover { color: var(--text-primary); background: var(--bg-elevated); }
+    .nav-pill.active {
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      border-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
+      font-weight: 600;
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .dot-p1 { background: var(--dot-p1); }
+    .dot-p2 { background: var(--dot-p2); }
+    .dot-p3 { background: var(--dot-p3); }
+    .dot-p4 { background: var(--dot-p4); }
+
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+    }
+
+    .segmented button {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+
+    .segmented button.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover { color: var(--text-primary); border-color: var(--border-strong); background: var(--bg-elevated); }
+
+    .icon-btn.lab-cta {
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      border-color: color-mix(in srgb, var(--accent-primary) 28%, transparent);
+      font-weight: 600;
+    }
+    .icon-btn.lab-cta:hover {
+      background: color-mix(in srgb, var(--accent-primary) 20%, transparent);
+    }
+
+    /* ==========================================================================
+       3. FILTER & SECTION CONTROL BAR
+       ========================================================================== */
+    .controls-wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 20px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sec-segmented {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+    }
+
+    .sec-tab {
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 7px;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+
+    .sec-tab:hover { color: var(--text-primary); }
+    .sec-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-pill {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .cat-pill.active {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-color: var(--text-primary);
+    }
+
+    .status-readout {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       4. RESPONSIVE ATOMIC 3D FLIP-CARD GRID
+       ========================================================================== */
+    .main-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 6px 20px 64px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1120px) {
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 3D Flip Card */
+    .flip-card {
+      position: relative;
+      perspective: 1200px;
+      cursor: pointer;
+      user-select: none;
+      min-height: 215px;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      transition: transform var(--transition-flip);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.is-flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      grid-area: 1 / 1;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 16px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .flip-card:hover .flip-face {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Semantic Category Accent Borders & Badges */
+    .cat-def .flip-face { border-top: 3px solid var(--cat-def); }
+    .cat-def .cat-badge { background: var(--cat-def-soft); color: var(--cat-def); }
+
+    .cat-thm .flip-face { border-top: 3px solid var(--cat-thm); }
+    .cat-thm .cat-badge { background: var(--cat-thm-soft); color: var(--cat-thm); }
+
+    .cat-prf .flip-face { border-top: 3px solid var(--cat-prf); }
+    .cat-prf .cat-badge { background: var(--cat-prf-soft); color: var(--cat-prf); }
+
+    .cat-exm .flip-face { border-top: 3px solid var(--cat-exm); }
+    .cat-exm .cat-badge { background: var(--cat-exm-soft); color: var(--cat-exm); }
+
+    .cat-exc .flip-face { border-top: 3px solid var(--cat-exc); }
+    .cat-exc .cat-badge { background: var(--cat-exc-soft); color: var(--cat-exc); }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sec-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .cat-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .flip-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      letter-spacing: 0.03em;
+    }
+
+    .card-body-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    .card-summary {
+      font-size: 12.8px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .spark-svg-wrap {
+      margin-top: 4px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .action-btn {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all var(--transition-fast);
+    }
+
+    .action-btn:hover {
+      background: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .action-btn.lab-btn {
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+    }
+
+    .action-btn.lab-btn:hover {
+      background: color-mix(in srgb, var(--accent-primary) 22%, transparent);
+    }
+
+    /* ==========================================================================
+       5. SLIDE-OVER DRILL-DOWN DRAWER
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(640px, 95vw);
+      background: var(--bg-canvas);
+      border-left: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-lg);
+      z-index: 70;
+      transform: translateX(100%);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 16px 20px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-body {
+      padding: 20px 22px 40px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .drawer-section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .drawer-svg-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    /* Step-by-step Reveal Accordion */
+    .reveal-item {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .reveal-trigger {
+      width: 100%;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      text-align: left;
+      transition: background var(--transition-fast);
+    }
+
+    .reveal-trigger:hover { background: var(--border-subtle); }
+
+    .reveal-content {
+      display: none;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .reveal-item.open .reveal-content { display: block; animation: fadeIn 180ms ease; }
+    .reveal-item.open .reveal-chevron { transform: rotate(180deg); }
+    .reveal-chevron { transition: transform 180ms ease; font-size: 11px; color: var(--text-muted); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-2px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .lecturer-note {
+      background: var(--accent-primary-soft);
+      border-left: 3px solid var(--accent-primary);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12.8px;
+      color: var(--text-primary);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+    .data-table th, .data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+    .data-table th {
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    /* ==========================================================================
+       6. INTERACTIVE SVG LAB MODAL (3 LIVE SANDBOXES)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-window {
+      width: min(980px, 100%);
+      max-height: 92vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lab-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 10px 20px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .lab-tab {
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: all var(--transition-fast);
+    }
+    .lab-tab:hover { color: var(--text-primary); background: var(--bg-elevated); }
+    .lab-tab.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 18px 20px 22px;
+      overflow-y: auto;
+    }
+
+    .lab-panel { display: none; }
+    .lab-panel.active { display: block; }
+
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      padding: 14px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .ctrl-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    select.lab-select {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+
+    input[type="range"] { accent-color: var(--accent-primary); cursor: pointer; }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+    .metric-val { font-family: var(--font-mono); font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+    .metric-conv { color: var(--cat-thm); }
+    .metric-div { color: var(--cat-exc); }
+
+    .svg-stage {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    /* ==========================================================================
+       7. TOAST & KEYBOARD SHORTCUT FOOTER
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 46px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 220ms ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .shortcut-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 32px;
+      background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      font-size: 11px;
+      color: var(--text-muted);
+      z-index: 30;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY TOP NAVIGATION BAR
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">CH.11</span>
+      <span class="brand-title" data-i18n="partTitle">Part I: Foundations (11.1 – 11.2)</span>
+    </div>
+
+    <nav class="module-nav" aria-label="Chapter Modules">
+      <a href="index.html" class="nav-pill" data-i18n="navMaster">Master Map</a>
+      <a href="part1.html" class="nav-pill active"><span class="dot dot-p1"></span><span data-i18n="navP1">Part I</span></a>
+      <a href="part2.html" class="nav-pill" onclick="handleSiblingNav(event, 'part2.html')"><span class="dot dot-p2"></span><span data-i18n="navP2">Part II</span></a>
+      <a href="part3.html" class="nav-pill" onclick="handleSiblingNav(event, 'part3.html')"><span class="dot dot-p3"></span><span data-i18n="navP3">Part III</span></a>
+      <a href="part4.html" class="nav-pill" onclick="handleSiblingNav(event, 'part4.html')"><span class="dot dot-p4"></span><span data-i18n="navP4">Part IV</span></a>
+    </nav>
+
+    <div class="toolbar">
+      <button class="icon-btn lab-cta" onclick="openLabModal('eps')">
+        <span>⚡</span><span data-i18n="btnLabs">Interactive SVG Labs</span>
+      </button>
+      <button class="icon-btn" onclick="flipAllCards()" title="Flip all visible cards (F)">
+        <span>⇄</span><span data-i18n="btnFlipAll">Flip All</span>
+      </button>
+      <div class="segmented" role="group" aria-label="Language Switch">
+        <button id="btn-lang-en" class="active" onclick="setGlobalLang('en')">EN</button>
+        <button id="btn-lang-vn" onclick="setGlobalLang('vn')">VN</button>
+      </div>
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode (T)">
+        <span id="theme-icon">☾</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       FILTER & SECTION CONTROLS
+       ======================================================================== -->
+  <section class="controls-wrap">
+    <div class="controls-row">
+      <div class="sec-segmented" role="tablist">
+        <button class="sec-tab active" data-sec="all" onclick="setSectionFilter('all')" data-i18n="secAll">All Part I</button>
+        <button class="sec-tab" data-sec="11.1" onclick="setSectionFilter('11.1')" data-i18n="sec111">11.1 Sequences</button>
+        <button class="sec-tab" data-sec="11.2" onclick="setSectionFilter('11.2')" data-i18n="sec112">11.2 Infinite Series</button>
+      </div>
+
+      <div class="cat-pills">
+        <button class="cat-pill active" data-cat="all" onclick="setCatFilter('all')" data-i18n="catAll">All</button>
+        <button class="cat-pill" data-cat="def" onclick="setCatFilter('def')" data-i18n="catDef">Definitions</button>
+        <button class="cat-pill" data-cat="thm" onclick="setCatFilter('thm')" data-i18n="catThm">Theorems</button>
+        <button class="cat-pill" data-cat="prf" onclick="setCatFilter('prf')" data-i18n="catPrf">Proofs</button>
+        <button class="cat-pill" data-cat="exm" onclick="setCatFilter('exm')" data-i18n="catExm">Examples</button>
+        <button class="cat-pill" data-cat="exc" onclick="setCatFilter('exc')" data-i18n="catExc">Exercises</button>
+      </div>
+    </div>
+
+    <div class="status-readout">
+      <span id="cards-count-label">Showing 18 cards • Click any card to flip EN ↔ VN</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ATOMIC BILINGUAL CARDS GRID
+       ======================================================================== -->
+  <main class="main-container">
+    <div class="cards-grid" id="cards-grid"></div>
+  </main>
+
+  <!-- ========================================================================
+       SLIDE-OVER DRILL-DOWN DRAWER
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <span class="sec-badge" id="drawer-sec">11.1</span>
+        <span class="cat-badge" id="drawer-cat">DEF</span>
+        <strong id="drawer-title" style="font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Title</strong>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+        <button class="icon-btn" id="drawer-lang-btn" onclick="toggleDrawerLang()">EN ⇄ VN</button>
+        <button class="icon-btn" onclick="closeDrawer()">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- ========================================================================
+       INTERACTIVE SVG LAB MODAL (3 LIVE SANDBOXES)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="lab-modal" onclick="if(event.target===this) closeLabModal()">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="brand-badge">LABS</span>
+          <strong data-i18n="labModalHeading">Part I — Interactive SVG Laboratories</strong>
+        </div>
+        <button class="icon-btn" onclick="closeLabModal()">✕</button>
+      </div>
+
+      <div class="lab-tabs">
+        <button class="lab-tab active" data-lab="eps" onclick="switchLabTab('eps')" data-i18n="labTab1">1A. ε-N Sequence Sandbox (11.1)</button>
+        <button class="lab-tab" data-lab="dual" onclick="switchLabTab('dual')" data-i18n="labTab2">1B. Dual-Sequence {a_n} vs {s_n} (11.2)</button>
+        <button class="lab-tab" data-lab="model" onclick="switchLabTab('model')" data-i18n="labTab3">1C. Bouncing Ball & Cobweb</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- TAB 1A: ε-N SEQUENCE SANDBOX -->
+        <div class="lab-panel active" id="lab-panel-eps">
+          <div class="lab-controls">
+            <div class="ctrl-group">
+              <label class="ctrl-label"><span data-i18n="lblPreset">Sequence Preset</span></label>
+              <select class="lab-select" id="eps-preset" onchange="renderEpsLab()">
+                <option value="frac">aₙ = n / (n + 1)  [L = 1]</option>
+                <option value="alt">aₙ = (-1)ⁿ / n  [L = 0]</option>
+                <option value="geo">aₙ = rⁿ  [Geometric]</option>
+                <option value="sin">aₙ = sin(n) / √n  [L = 0]</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>ε (Tolerance)</span><span class="ctrl-val" id="eps-val-e">0.15</span></div>
+              <input type="range" id="eps-slider-e" min="0.02" max="0.50" step="0.01" value="0.15" oninput="renderEpsLab()" />
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Visible N_max</span><span class="ctrl-val" id="eps-val-n">30</span></div>
+              <input type="range" id="eps-slider-n" min="10" max="50" step="1" value="30" oninput="renderEpsLab()" />
+            </div>
+            <div class="ctrl-group" id="eps-r-wrap" style="display:none;">
+              <div class="ctrl-label"><span>Ratio r</span><span class="ctrl-val" id="eps-val-r">0.80</span></div>
+              <input type="range" id="eps-slider-r" min="-1.20" max="1.20" step="0.05" value="0.80" oninput="renderEpsLab()" />
+            </div>
+          </div>
+
+          <div class="metrics-strip" id="eps-metrics"></div>
+          <div class="svg-stage">
+            <svg id="svg-lab-eps" viewBox="0 0 840 310" width="100%" height="auto"></svg>
+          </div>
+        </div>
+
+        <!-- TAB 1B: DUAL-SEQUENCE SERIES VISUALIZER -->
+        <div class="lab-panel" id="lab-panel-dual">
+          <div class="lab-controls">
+            <div class="ctrl-group">
+              <label class="ctrl-label"><span data-i18n="lblSeries">Series Preset</span></label>
+              <select class="lab-select" id="dual-preset" onchange="renderDualLab()">
+                <option value="geo">Geometric: ∑ a rⁿ⁻¹</option>
+                <option value="tele">Telescoping: ∑ 1 / (n(n+1))</option>
+                <option value="harm">Harmonic: ∑ 1/n (Oresme 2ᵏ)</option>
+                <option value="div">Divergent: ∑ n / (2n + 1)</option>
+              </select>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Terms N</span><span class="ctrl-val" id="dual-val-n">16</span></div>
+              <input type="range" id="dual-slider-n" min="1" max="32" step="1" value="16" oninput="renderDualLab()" />
+            </div>
+            <div class="ctrl-group" id="dual-a-wrap">
+              <div class="ctrl-label"><span>First term a</span><span class="ctrl-val" id="dual-val-a">1.0</span></div>
+              <input type="range" id="dual-slider-a" min="0.5" max="5.0" step="0.5" value="1.0" oninput="renderDualLab()" />
+            </div>
+            <div class="ctrl-group" id="dual-r-wrap">
+              <div class="ctrl-label"><span>Ratio r</span><span class="ctrl-val" id="dual-val-r">0.60</span></div>
+              <input type="range" id="dual-slider-r" min="-0.95" max="1.15" step="0.05" value="0.60" oninput="renderDualLab()" />
+            </div>
+          </div>
+
+          <div class="metrics-strip" id="dual-metrics"></div>
+          <div class="svg-stage">
+            <svg id="svg-lab-dual" viewBox="0 0 840 310" width="100%" height="auto"></svg>
+          </div>
+        </div>
+
+        <!-- TAB 1C: MODELS & RECURSION LAB -->
+        <div class="lab-panel" id="lab-panel-model">
+          <div class="lab-controls">
+            <div class="ctrl-group">
+              <label class="ctrl-label"><span data-i18n="lblMode">Lab Mode</span></label>
+              <select class="lab-select" id="model-mode" onchange="renderModelLab()">
+                <option value="ball">Bouncing Ball (Geometric Series)</option>
+                <option value="cobweb">Recursive Cobweb: aₙ₊₁ = ½(aₙ + c)</option>
+              </select>
+            </div>
+            <div class="ctrl-group" id="ball-h-wrap">
+              <div class="ctrl-label"><span>Initial Height H (m)</span><span class="ctrl-val" id="model-val-h">10</span></div>
+              <input type="range" id="model-slider-h" min="1" max="20" step="1" value="10" oninput="renderModelLab()" />
+            </div>
+            <div class="ctrl-group" id="ball-r-wrap">
+              <div class="ctrl-label"><span>Rebound Ratio r</span><span class="ctrl-val" id="model-val-r">0.70</span></div>
+              <input type="range" id="model-slider-r" min="0.10" max="0.92" step="0.02" value="0.70" oninput="renderModelLab()" />
+            </div>
+            <div class="ctrl-group" id="cob-a1-wrap" style="display:none;">
+              <div class="ctrl-label"><span>Start a₁</span><span class="ctrl-val" id="model-val-a1">2.0</span></div>
+              <input type="range" id="model-slider-a1" min="0" max="10" step="0.5" value="2" oninput="renderModelLab()" />
+            </div>
+            <div class="ctrl-group" id="cob-c-wrap" style="display:none;">
+              <div class="ctrl-label"><span>Target c</span><span class="ctrl-val" id="model-val-c">6.0</span></div>
+              <input type="range" id="model-slider-c" min="1" max="10" step="0.5" value="6" oninput="renderModelLab()" />
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-label"><span>Steps / Bounces N</span><span class="ctrl-val" id="model-val-n">8</span></div>
+              <input type="range" id="model-slider-n" min="1" max="20" step="1" value="8" oninput="renderModelLab()" />
+            </div>
+          </div>
+
+          <div class="metrics-strip" id="model-metrics"></div>
+          <div class="svg-stage">
+            <svg id="svg-lab-model" viewBox="0 0 840 310" width="100%" height="auto"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- KEYBOARD SHORTCUT FOOTER -->
+  <footer class="shortcut-footer">
+    <span><span class="kbd">L</span><span data-i18n="kbdLang">EN / VN</span></span>
+    <span><span class="kbd">F</span><span data-i18n="kbdFlip">Flip All</span></span>
+    <span><span class="kbd">T</span><span data-i18n="kbdTheme">Theme</span></span>
+    <span><span class="kbd">Esc</span><span data-i18n="kbdEsc">Close Drawer / Lab</span></span>
+  </footer>
+
+  <!-- ========================================================================
+       APPLICATION DATA & LOGIC
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. UI STRINGS (BILINGUAL CHROME)
+       ------------------------------------------------------------------------ */
+    const UI = {
+      en: {
+        partTitle: "Part I: Foundations (11.1 – 11.2)",
+        navMaster: "Master Map",
+        navP1: "Part I",
+        navP2: "Part II",
+        navP3: "Part III",
+        navP4: "Part IV",
+        btnLabs: "Interactive SVG Labs",
+        btnFlipAll: "Flip All",
+        secAll: "All Part I",
+        sec111: "11.1 Sequences",
+        sec112: "11.2 Infinite Series",
+        catAll: "All",
+        catDef: "Definitions",
+        catThm: "Theorems",
+        catPrf: "Proofs",
+        catExm: "Examples",
+        catExc: "Exercises",
+        drillDown: "Drill Down →",
+        openLab: "SVG Lab ⚡",
+        labModalHeading: "Part I — Interactive SVG Laboratories",
+        labTab1: "1A. ε-N Sequence Sandbox (11.1)",
+        labTab2: "1B. Dual-Sequence {aₙ} vs {sₙ} (11.2)",
+        labTab3: "1C. Bouncing Ball & Cobweb",
+        lblPreset: "Sequence Preset",
+        lblSeries: "Series Preset",
+        lblMode: "Lab Mode",
+        kbdLang: "EN / VN",
+        kbdFlip: "Flip All",
+        kbdTheme: "Theme",
+        kbdEsc: "Close Drawer / Lab"
+      },
+      vn: {
+        partTitle: "Phần I: Nền tảng (11.1 – 11.2)",
+        navMaster: "Sơ đồ tổng thể",
+        navP1: "Phần I",
+        navP2: "Phần II",
+        navP3: "Phần III",
+        navP4: "Phần IV",
+        btnLabs: "Phòng thực hành SVG",
+        btnFlipAll: "Lật tất cả",
+        secAll: "Tất cả Phần I",
+        sec111: "11.1 Dãy số",
+        sec112: "11.2 Chuỗi số vô hạn",
+        catAll: "Tất cả",
+        catDef: "Định nghĩa",
+        catThm: "Định lý",
+        catPrf: "Chứng minh",
+        catExm: "Ví dụ",
+        catExc: "Bài tập",
+        drillDown: "Chi tiết →",
+        openLab: "Mở Lab ⚡",
+        labModalHeading: "Phần I — Phòng thực hành SVG tương tác",
+        labTab1: "1A. Hộp cát ε-N Dãy số (11.1)",
+        labTab2: "1B. Chuỗi kép {aₙ} vs {sₙ} (11.2)",
+        labTab3: "1C. Bóng nảy & Dãy truy hồi",
+        lblPreset: "Chọn dãy số mẫu",
+        lblSeries: "Chọn chuỗi mẫu",
+        lblMode: "Chế độ mô phỏng",
+        kbdLang: "EN / VN",
+        kbdFlip: "Lật tất cả",
+        kbdTheme: "Sáng / Tối",
+        kbdEsc: "Đóng ngăn / Lab"
+      }
+    };
+
+    const CAT_LABELS = {
+      def: { en: "Definition", vn: "Định nghĩa" },
+      thm: { en: "Theorem", vn: "Định lý" },
+      prf: { en: "Proof", vn: "Chứng minh" },
+      exm: { en: "Example", vn: "Ví dụ" },
+      exc: { en: "Exercise", vn: "Bài tập" }
+    };
+
+    /* ------------------------------------------------------------------------
+       2. COMPLETE 18 ATOMIC BILINGUAL CARDS (11.1 & 11.2)
+       ------------------------------------------------------------------------ */
+    const CARDS = [
+      // ==================== SECTION 11.1: SEQUENCES ====================
+      {
+        id: "c1", sec: "11.1", cat: "def", spark: "dots",
+        en: {
+          title: "Sequence as a Function on $\\mathbb{N}$",
+          summary: "An ordered list $\\{a_n\\}_{n=1}^\\infty$ with domain $\\mathbb{N}$. Graphed as isolated points $(n, a_n)$ or on a number line."
+        },
+        vn: {
+          title: "Dãy số như một hàm số trên $\\mathbb{N}$",
+          summary: "Danh sách có thứ tự $\\{a_n\\}_{n=1}^\\infty$ xác định trên tập $\\mathbb{N}$. Đồ thị gồm các điểm rời rạc $(n, a_n)$ hoặc trên trục số."
+        },
+        drawer: {
+          svg: "dots",
+          en: {
+            core: "A sequence assigns a real number $a_n = f(n)$ to every positive integer $n \\in \\mathbb{N}$. Unlike continuous functions, its graph consists solely of discrete isolated points.",
+            note: "Lecturer Tip: Emphasize that the index $n$ does not have to start at $1$ (e.g., $n \\ge 0$ or $n \\ge 3$).",
+            reveals: [
+              { title: "Explicit vs. Recursive Representations", body: "<strong>Explicit:</strong> $a_n = \\frac{n}{n+1} = \\{\\frac{1}{2}, \\frac{2}{3}, \\frac{3}{4}, \\dots\\}$.<br/><strong>Recursive (Fibonacci):</strong> $f_1=1, f_2=1, f_n = f_{n-1} + f_{n-2}$ ($n \\ge 3$) $\\implies \\{1, 1, 2, 3, 5, 8, 13, \\dots\\}$." }
+            ]
+          },
+          vn: {
+            core: "Một dãy số gán cho mỗi số nguyên dương $n \\in \\mathbb{N}$ một số thực $a_n = f(n)$. Khác với hàm liên tục, đồ thị của dãy số chỉ gồm các điểm rời rạc.",
+            note: "Ghi chú giảng viên: Nhấn mạnh rằng chỉ số $n$ không nhất thiết phải bắt đầu từ $1$ (có thể từ $n \\ge 0$ hoặc $n \\ge 3$).",
+            reveals: [
+              { title: "Biểu diễn tường minh và truy hồi", body: "<strong>Tường minh:</strong> $a_n = \\frac{n}{n+1} = \\{\\frac{1}{2}, \\frac{2}{3}, \\frac{3}{4}, \\dots\\}$.<br/><strong>Truy hồi (Fibonacci):</strong> $f_1=1, f_2=1, f_n = f_{n-1} + f_{n-2}$ ($n \\ge 3$) $\\implies \\{1, 1, 2, 3, 5, 8, 13, \\dots\\}$." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c2", sec: "11.1", cat: "def", lab: { tab: "eps", preset: "frac" }, spark: "epsN",
+        en: {
+          title: "Limit of a Sequence — Formal $\\varepsilon$-$N$",
+          summary: "$\\lim_{n\\to\\infty} a_n = L \\iff \\forall \\varepsilon > 0, \\exists N \\in \\mathbb{N}$ such that $n > N \\implies |a_n - L| < \\varepsilon$."
+        },
+        vn: {
+          title: "Giới hạn dãy số — Định nghĩa $\\varepsilon$-$N$",
+          summary: "$\\lim_{n\\to\\infty} a_n = L \\iff \\forall \\varepsilon > 0, \\exists N \\in \\mathbb{N}$ sao cho $n > N \\implies |a_n - L| < \\varepsilon$."
+        },
+        drawer: {
+          svg: "epsN",
+          en: {
+            core: "If $\\lim_{n\\to\\infty} a_n = L$ exists as a finite real number, the sequence <strong>converges</strong>; otherwise it <strong>diverges</strong>. Geometrically, for any horizontal strip $(L-\\varepsilon, L+\\varepsilon)$, all points past some index $N$ lie strictly inside the strip.",
+            note: "Launch Lab 1A to shrink $\\varepsilon$ live and watch the required threshold $N(\\varepsilon)$ shift right.",
+            reveals: [
+              { title: "Intuitive vs. Formal Definition", body: "<strong>Intuitive:</strong> $a_n$ can be made arbitrarily close to $L$ by taking $n$ sufficiently large.<br/><strong>Divergence to $\\infty$:</strong> $\\forall M > 0, \\exists N$ such that $n > N \\implies a_n > M$." }
+            ]
+          },
+          vn: {
+            core: "Nếu $\\lim_{n\\to\\infty} a_n = L$ tồn tại hữu hạn thì dãy số <strong>hội tụ</strong>; ngược lại dãy <strong>phân kỳ</strong>. Về mặt hình học, với mọi dải ngang $(L-\\varepsilon, L+\\varepsilon)$, mọi điểm kể từ sau chỉ số $N$ đều nằm gọn trong dải.",
+            note: "Mở Lab 1A để thu hẹp $\\varepsilon$ trực tiếp và quan sát ngưỡng $N(\\varepsilon)$ dịch chuyển sang phải.",
+            reveals: [
+              { title: "So sánh định nghĩa trực giác và chặt chẽ", body: "<strong>Trực giác:</strong> $a_n$ gần $L$ bao nhiêu tùy ý khi $n$ đủ lớn.<br/><strong>Phân kỳ ra $\\infty$:</strong> $\\forall M > 0, \\exists N$ sao cho $n > N \\implies a_n > M$." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c3", sec: "11.1", cat: "def",
+        en: {
+          title: "Monotonic & Bounded Sequences",
+          summary: "Increasing ($a_n < a_{n+1}$), Decreasing ($a_n > a_{n+1}$). Bounded above ($a_n \\le M$) & below ($m \\le a_n$)."
+        },
+        vn: {
+          title: "Dãy đơn điệu & Dãy bị chặn",
+          summary: "Dãy tăng ($a_n < a_{n+1}$), Dãy giảm ($a_n > a_{n+1}$). Bị chặn trên ($a_n \\le M$) & bị chặn dưới ($m \\le a_n$)."
+        },
+        drawer: {
+          svg: "mono",
+          en: {
+            core: "A sequence is <strong>monotonic</strong> if it is either increasing or decreasing. It is <strong>bounded</strong> if it is bounded both above and below.",
+            note: "Bounded alone does NOT imply convergence (e.g., $a_n = (-1)^n$). Monotonic alone does NOT imply convergence (e.g., $a_n = n$).",
+            reveals: [
+              { title: "3 Practical Tests for Monotonicity", body: "1. <strong>Difference:</strong> Check sign of $a_{n+1} - a_n$.<br/>2. <strong>Ratio (for $a_n > 0$):</strong> Compare $\\frac{a_{n+1}}{a_n}$ with $1$.<br/>3. <strong>Derivative:</strong> Let $f(n) = a_n$ and check sign of $f'(x)$." }
+            ]
+          },
+          vn: {
+            core: "Dãy số là <strong>đơn điệu</strong> nếu nó luôn tăng hoặc luôn giảm. Dãy số là <strong>bị chặn</strong> nếu nó đồng thời bị chặn trên và bị chặn dưới.",
+            note: "Chỉ bị chặn KHÔNG suy ra hội tụ (vd: $a_n = (-1)^n$). Chỉ đơn điệu cũng KHÔNG suy ra hội tụ (vd: $a_n = n$).",
+            reveals: [
+              { title: "3 cách kiểm tra tính đơn điệu", body: "1. <strong>Xét hiệu:</strong> Xét dấu $a_{n+1} - a_n$.<br/>2. <strong>Xét tỉ số (với $a_n > 0$):</strong> So sánh $\\frac{a_{n+1}}{a_n}$ với $1$.<br/>3. <strong>Dùng đạo hàm:</strong> Xét hàm $f(x)$ với $f(n) = a_n$ và xét dấu $f'(x)$." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c4", sec: "11.1", cat: "thm",
+        en: {
+          title: "Limit Laws & Continuous Bridge",
+          summary: "If $\\lim_{x\\to\\infty} f(x)=L$ and $f(n)=a_n$, then $\\lim a_n = L$. If $f$ is continuous at $L$, $\\lim f(a_n) = f(L)$."
+        },
+        vn: {
+          title: "Quy tắc giới hạn & Cầu nối liên tục",
+          summary: "Nếu $\\lim_{x\\to\\infty} f(x)=L$ với $f(n)=a_n$ thì $\\lim a_n = L$. Nếu $f$ liên tục tại $L$ thì $\\lim f(a_n) = f(L)$."
+        },
+        drawer: {
+          svg: "dots",
+          en: {
+            core: "Limit Laws (sum, difference, constant multiple, product, quotient, power) hold identically for convergent sequences. The Continuous Bridge theorem allows applying L'Hospital's Rule to $f(x)$.",
+            note: "Warning: Never apply L'Hospital's Rule directly to a discrete sequence $a_n$ (e.g., $n!$ is not differentiable). Always pass to $f(x)$ first.",
+            reveals: [
+              { title: "Core Limit Laws Summary", body: "$\\lim (a_n \\pm b_n) = \\lim a_n \\pm \\lim b_n$, $\\lim (c a_n) = c \\lim a_n$, $\\lim (a_n b_n) = (\\lim a_n)(\\lim b_n)$, $\\lim \\frac{a_n}{b_n} = \\frac{\\lim a_n}{\\lim b_n}$ ($\\lim b_n \\ne 0$)." }
+            ]
+          },
+          vn: {
+            core: "Các quy tắc giới hạn (tổng, hiệu, tích hằng số, tích, thương, lũy thừa) đều đúng cho dãy hội tụ. Định lý Cầu nối liên tục cho phép dùng Quy tắc L'Hospital trên hàm $f(x)$ tương ứng.",
+            note: "Cảnh báo: Không áp dụng trực tiếp L'Hospital cho biến rời rạc $n$ (vd: $n!$ không khả vi). Luôn chuyển sang hàm liên tục $f(x)$ trước.",
+            reveals: [
+              { title: "Tóm tắt các quy tắc giới hạn", body: "$\\lim (a_n \\pm b_n) = \\lim a_n \\pm \\lim b_n$, $\\lim (c a_n) = c \\lim a_n$, $\\lim (a_n b_n) = (\\lim a_n)(\\lim b_n)$, $\\lim \\frac{a_n}{b_n} = \\frac{\\lim a_n}{\\lim b_n}$ ($\\lim b_n \\ne 0$)." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c5", sec: "11.1", cat: "thm", spark: "squeeze",
+        en: {
+          title: "Squeeze & Absolute Value Theorems",
+          summary: "$a_n \\le b_n \\le c_n$ with $\\lim a_n = \\lim c_n = L \\implies \\lim b_n = L$. Also $\\lim |a_n| = 0 \\implies \\lim a_n = 0$."
+        },
+        vn: {
+          title: "Định lý Kẹp & Định lý Trị tuyệt đối",
+          summary: "$a_n \\le b_n \\le c_n$ với $\\lim a_n = \\lim c_n = L \\implies \\lim b_n = L$. Ngoài ra $\\lim |a_n| = 0 \\implies \\lim a_n = 0$."
+        },
+        drawer: {
+          svg: "squeeze",
+          en: {
+            core: "Ideal for oscillating sequences (containing $(-1)^n$, $\\sin n$, $\\cos n$) or factorials where L'Hospital's Rule cannot be applied.",
+            note: "Note: $\\lim |a_n| = L \\ne 0$ does NOT imply $\\lim a_n$ exists (e.g., $a_n = (-1)^n$ has $|a_n|=1 \\to 1$, yet diverges).",
+            reveals: [
+              { title: "Proof of Absolute Value Theorem", body: "For every $n$, $-|a_n| \\le a_n \\le |a_n|$. Since $\\lim |a_n| = 0$, we also have $\\lim (-|a_n|) = 0$. By the Squeeze Theorem, $\\lim a_n = 0$." }
+            ]
+          },
+          vn: {
+            core: "Rất hữu hiệu cho các dãy dao động (chứa $(-1)^n$, $\\sin n$, $\\cos n$) hoặc dãy chứa giai thừa không thể dùng L'Hospital.",
+            note: "Lưu ý: $\\lim |a_n| = L \\ne 0$ KHÔNG suy ra $\\lim a_n$ tồn tại (vd: $a_n = (-1)^n$ có $|a_n|=1 \\to 1$, nhưng phân kỳ).",
+            reveals: [
+              { title: "Chứng minh Định lý Trị tuyệt đối", body: "Với mọi $n$, ta có $-|a_n| \\le a_n \\le |a_n|$. Vì $\\lim |a_n| = 0$ nên $\\lim (-|a_n|) = 0$. Theo Định lý Kẹp, suy ra $\\lim a_n = 0$." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c6", sec: "11.1", cat: "thm", lab: { tab: "eps", preset: "geo" },
+        en: {
+          title: "Geometric Sequence Convergence",
+          summary: "$\\{r^n\\}$ converges iff $-1 < r \\le 1$: limit is $0$ for $|r|<1$, limit is $1$ for $r=1$; diverges otherwise."
+        },
+        vn: {
+          title: "Sự hội tụ của dãy hình học",
+          summary: "$\\{r^n\\}$ hội tụ khi và chỉ khi $-1 < r \\le 1$: giới hạn là $0$ khi $|r|<1$, là $1$ khi $r=1$; phân kỳ với các $r$ khác."
+        },
+        drawer: {
+          svg: "geoSeq",
+          en: {
+            core: "Pay close attention to the boundary $r = 1$: the <strong>sequence</strong> $\\{1^n\\}$ converges to $1$, whereas the <strong>geometric series</strong> $\\sum 1^n$ diverges!",
+            note: "Use Lab 1A with preset $a_n = r^n$ to sweep $r$ across $-1, 0, 1$.",
+            reveals: [
+              { title: "4 Regimes of r", body: "• $r > 1$: $r^n \\to \\infty$ (diverges)<br/>• $r = 1$: $1^n = 1 \\to 1$ (converges)<br/>• $-1 < r < 1$: $r^n \\to 0$ (converges; oscillates if $r < 0$)<br/>• $r \\le -1$: oscillates without approaching a single limit (diverges)" }
+            ]
+          },
+          vn: {
+            core: "Chú ý ranh giới $r = 1$: <strong>dãy số</strong> $\\{1^n\\}$ hội tụ về $1$, trong khi <strong>chuỗi hình học</strong> $\\sum 1^n$ lại phân kỳ!",
+            note: "Mở Lab 1A với mẫu $a_n = r^n$ và kéo $r$ qua các mốc $-1, 0, 1$.",
+            reveals: [
+              { title: "4 miền giá trị của r", body: "• $r > 1$: $r^n \\to \\infty$ (phân kỳ)<br/>• $r = 1$: $1^n = 1 \\to 1$ (hội tụ)<br/>• $-1 < r < 1$: $r^n \\to 0$ (hội tụ; dao động nếu $r < 0$)<br/>• $r \\le -1$: dao động không tiến về giới hạn nào (phân kỳ)" }
+            ]
+          }
+        }
+      },
+      {
+        id: "c7", sec: "11.1", cat: "prf", spark: "mono",
+        en: {
+          title: "Monotonic Sequence Theorem",
+          summary: "Every bounded, monotonic sequence is convergent. Proved via the Completeness Axiom of $\\mathbb{R}$."
+        },
+        vn: {
+          title: "Định lý dãy đơn điệu",
+          summary: "Mọi dãy số đơn điệu và bị chặn đều hội tụ. Chứng minh dựa trên Tiên đề đầy đủ của tập số thực $\\mathbb{R}$."
+        },
+        drawer: {
+          svg: "mono",
+          en: {
+            core: "Guarantees existence of a limit without needing to know its value beforehand—essential for recursive sequences and proving series convergence tests.",
+            note: "Reveal the proof step-by-step during lecture to show how the Least Upper Bound (supremum) forces $\\varepsilon$-$N$ convergence.",
+            reveals: [
+              { title: "Step 1: Completeness Axiom", body: "Suppose $\\{a_n\\}$ is increasing and bounded above. Then $S = \\{a_n \\mid n \\ge 1\\}$ has a least upper bound (supremum) $L$." },
+              { title: "Step 2: Apply ε > 0", body: "Since $L$ is the <em>least</em> upper bound, $L - \\varepsilon$ is not an upper bound. Thus $\\exists N$ such that $a_N > L - \\varepsilon$." },
+              { title: "Step 3: Monotonicity Closes the Proof", body: "Because $\\{a_n\\}$ is increasing, for all $n > N$: $L - \\varepsilon < a_N \\le a_n \\le L < L + \\varepsilon \\implies |a_n - L| < \\varepsilon$. Hence $\\lim a_n = L$." }
+            ]
+          },
+          vn: {
+            core: "Đảm bảo sự tồn tại của giới hạn mà không cần biết trước giá trị giới hạn—nền tảng cho dãy truy hồi và chứng minh các tiêu chuẩn hội tụ chuỗi.",
+            note: "Mở từng bước chứng minh trên lớp để giải thích cách cận trên đúng (supremum) dẫn đến định nghĩa $\\varepsilon$-$N$.",
+            reveals: [
+              { title: "Bước 1: Tiên đề đầy đủ của ℝ", body: "Giả sử $\\{a_n\\}$ tăng và bị chặn trên. Khi đó tập $S = \\{a_n \\mid n \\ge 1\\}$ có cận trên đúng (supremum) $L$." },
+              { title: "Bước 2: Chọn ε > 0 bất kỳ", body: "Vì $L$ là cận trên <em>nhỏ nhất</em>, $L - \\varepsilon$ không phải cận trên. Do đó $\\exists N$ sao cho $a_N > L - \\varepsilon$." },
+              { title: "Bước 3: Dùng tính đơn điệu", body: "Vì $\\{a_n\\}$ tăng nên với mọi $n > N$: $L - \\varepsilon < a_N \\le a_n \\le L < L + \\varepsilon \\implies |a_n - L| < \\varepsilon$. Vậy $\\lim a_n = L$." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c8", sec: "11.1", cat: "exm",
+        en: {
+          title: "Canonical: L'Hospital & Factorial Squeeze",
+          summary: "(a) $\\lim \\frac{\\ln n}{n} = 0$ via $f(x)=\\frac{\\ln x}{x}$; (b) $\\lim \\frac{n!}{n^n} = 0$ via $0 < a_n \\le \\frac{1}{n}$."
+        },
+        vn: {
+          title: "Ví dụ: Quy tắc L'Hospital & Kẹp giai thừa",
+          summary: "(a) $\\lim \\frac{\\ln n}{n} = 0$ qua $f(x)=\\frac{\\ln x}{x}$; (b) $\\lim \\frac{n!}{n^n} = 0$ nhờ $0 < a_n \\le \\frac{1}{n}$."
+        },
+        drawer: {
+          svg: "squeeze",
+          en: {
+            core: "Two classic limit techniques contrasting when to use continuous calculus vs. discrete algebraic bounding.",
+            reveals: [
+              { title: "(a) Solution: lim (ln n)/n", body: "Consider $f(x) = \\frac{\\ln x}{x}$ ($\\frac{\\infty}{\\infty}$). By L'Hospital's Rule: $\\lim_{x\\to\\infty} \\frac{\\ln x}{x} = \\lim_{x\\to\\infty} \\frac{1/x}{1} = 0 \\implies \\lim_{n\\to\\infty} \\frac{\\ln n}{n} = 0$." },
+              { title: "(b) Solution: lim n!/nⁿ", body: "Write $a_n = \\frac{1 \\cdot 2 \\cdot 3 \\cdots n}{n \\cdot n \\cdot n \\cdots n} = \\frac{1}{n} \\left(\\frac{2}{n} \\cdot \\frac{3}{n} \\cdots \\frac{n}{n}\\right)$. Each factor in parentheses is $\\le 1$, so $0 < a_n \\le \\frac{1}{n}$. By the Squeeze Theorem, $a_n \\to 0$." }
+            ]
+          },
+          vn: {
+            core: "Hai kỹ thuật tính giới hạn kinh điển cho thấy khi nào dùng giải tích liên tục và khi nào dùng đánh giá bất đẳng thức rời rạc.",
+            reveals: [
+              { title: "(a) Lời giải: lim (ln n)/n", body: "Xét $f(x) = \\frac{\\ln x}{x}$ (dạng $\\frac{\\infty}{\\infty}$). Theo L'Hospital: $\\lim_{x\\to\\infty} \\frac{\\ln x}{x} = \\lim_{x\\to\\infty} \\frac{1/x}{1} = 0 \\implies \\lim_{n\\to\\infty} \\frac{\\ln n}{n} = 0$." },
+              { title: "(b) Lời giải: lim n!/nⁿ", body: "Viết $a_n = \\frac{1 \\cdot 2 \\cdot 3 \\cdots n}{n \\cdot n \\cdot n \\cdots n} = \\frac{1}{n} \\left(\\frac{2}{n} \\cdot \\frac{3}{n} \\cdots \\frac{n}{n}\\right)$. Mọi thừa số trong ngoặc đều $\\le 1$, suy ra $0 < a_n \\le \\frac{1}{n}$. Theo Định lý Kẹp, $a_n \\to 0$." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c9", sec: "11.1", cat: "exm", lab: { tab: "model", preset: "cobweb" },
+        en: {
+          title: "Canonical: Recursive Sequence",
+          summary: "$a_1 = 2, a_{n+1} = \\frac{1}{2}(a_n + 6)$. Prove increasing & bounded by $6$, then solve $L = \\frac{1}{2}(L+6) \\implies L=6$."
+        },
+        vn: {
+          title: "Ví dụ: Dãy số truy hồi",
+          summary: "$a_1 = 2, a_{n+1} = \\frac{1}{2}(a_n + 6)$. Chứng minh tăng & bị chặn bởi $6$, rồi giải $L = \\frac{1}{2}(L+6) \\implies L=6$."
+        },
+        drawer: {
+          svg: "mono",
+          en: {
+            core: "Never take the limit of a recurrence relation before proving the limit exists!",
+            reveals: [
+              { title: "Stage 1: Increasing (Induction)", body: "Base: $a_2 = 4 > 2 = a_1$. Inductive step: $a_{k+1} > a_k \\implies \\frac{1}{2}(a_{k+1}+6) > \\frac{1}{2}(a_k+6) \\implies a_{k+2} > a_{k+1}$." },
+              { title: "Stage 2: Bounded Above by 6", body: "Base: $a_1 = 2 < 6$. Step: $a_k < 6 \\implies a_{k+1} = \\frac{1}{2}(a_k+6) < \\frac{1}{2}(12) = 6$. By Monotonic Sequence Theorem, $L = \\lim a_n$ exists." },
+              { title: "Stage 3: Solve for L", body: "$\\lim a_{n+1} = \\frac{1}{2}(\\lim a_n + 6) \\implies L = \\frac{1}{2}(L+6) \\implies L = 6$." }
+            ]
+          },
+          vn: {
+            core: "Tuyệt đối không chuyển qua giới hạn ở công thức truy hồi trước khi chứng minh giới hạn tồn tại!",
+            reveals: [
+              { title: "Bước 1: Chứng minh dãy tăng (Quy nạp)", body: "Cơ sở: $a_2 = 4 > 2 = a_1$. Quy nạp: $a_{k+1} > a_k \\implies \\frac{1}{2}(a_{k+1}+6) > \\frac{1}{2}(a_k+6) \\implies a_{k+2} > a_{k+1}$." },
+              { title: "Bước 2: Bị chặn trên bởi 6", body: "Cơ sở: $a_1 = 2 < 6$. Quy nạp: $a_k < 6 \\implies a_{k+1} = \\frac{1}{2}(a_k+6) < \\frac{1}{2}(12) = 6$. Theo Định lý dãy đơn điệu, $L = \\lim a_n$ tồn tại." },
+              { title: "Bước 3: Tìm giới hạn L", body: "$\\lim a_{n+1} = \\frac{1}{2}(\\lim a_n + 6) \\implies L = \\frac{1}{2}(L+6) \\implies L = 6$." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c10", sec: "11.1", cat: "exc",
+        en: {
+          title: "Practice Set 11.1 (3 Curated Drills)",
+          summary: "Algebraic/squeeze limits, proving monotonicity of $\\frac{n}{n^2+1}$, and recursive $a_{n+1} = \\sqrt{2 + a_n}$."
+        },
+        vn: {
+          title: "Bài tập thực hành 11.1 (3 bài chọn lọc)",
+          summary: "Tính giới hạn đại số/kẹp, chứng minh $\\frac{n}{n^2+1}$ giảm, và dãy truy hồi $a_{n+1} = \\sqrt{2 + a_n}$."
+        },
+        drawer: {
+          svg: "dots",
+          en: {
+            core: "Click each exercise below to reveal hints and full solutions in class.",
+            reveals: [
+              { title: "Ex 1: Convergence of 3 Sequences", body: "(i) $a_n = \\frac{3+5n^2}{n+n^2} = \\frac{3/n^2 + 5}{1/n + 1} \\to 5$.<br/>(ii) $0 \\le \\frac{\\cos^2 n}{2^n} \\le \\frac{1}{2^n} \\to 0$ (Squeeze).<br/>(iii) $a_n = (1 + \\frac{2}{n})^n \\to e^2$." },
+              { title: "Ex 2: Show aₙ = n/(n²+1) is decreasing", body: "<strong>Derivative:</strong> $f'(x) = \\frac{1-x^2}{(x^2+1)^2} < 0$ for $x > 1$.<br/><strong>Algebraic:</strong> $a_{n+1} < a_n \\iff (n+1)(n^2+1) < n((n+1)^2+1) \\iff 1 < n^2+n$ (true for $n\\ge 1$)." },
+              { title: "Ex 3: Recursive a₁ = √2, aₙ₊₁ = √(2+aₙ)", body: "By induction: $a_n < 3$ and $a_{n+1} > a_n$. Hence $L$ exists and $L = \\sqrt{2+L} \\implies L^2 - L - 2 = 0 \\implies (L-2)(L+1)=0$. Since $a_n > 0$, $L = 2$." }
+            ]
+          },
+          vn: {
+            core: "Nhấn vào từng bài tập bên dưới để mở gợi ý và lời giải chi tiết trên lớp.",
+            reveals: [
+              { title: "Bài 1: Xét hội tụ 3 dãy số", body: "(i) $a_n = \\frac{3+5n^2}{n+n^2} = \\frac{3/n^2 + 5}{1/n + 1} \\to 5$.<br/>(ii) $0 \\le \\frac{\\cos^2 n}{2^n} \\le \\frac{1}{2^n} \\to 0$ (Định lý Kẹp).<br/>(iii) $a_n = (1 + \\frac{2}{n})^n \\to e^2$." },
+              { title: "Bài 2: Chứng minh aₙ = n/(n²+1) giảm", body: "<strong>Đạo hàm:</strong> $f'(x) = \\frac{1-x^2}{(x^2+1)^2} < 0$ với $x > 1$.<br/><strong>Đại số:</strong> $a_{n+1} < a_n \\iff (n+1)(n^2+1) < n((n+1)^2+1) \\iff 1 < n^2+n$ (đúng với $n\\ge 1$)." },
+              { title: "Bài 3: Truy hồi a₁ = √2, aₙ₊₁ = √(2+aₙ)", body: "Quy nạp: $a_n < 3$ và $a_{n+1} > a_n$. Suy ra $L$ tồn tại và $L = \\sqrt{2+L} \\implies L^2 - L - 2 = 0 \\implies (L-2)(L+1)=0$. Vì $a_n > 0$ nên $L = 2$." }
+            ]
+          }
+        }
+      },
+
+      // ==================== SECTION 11.2: INFINITE SERIES ====================
+      {
+        id: "c11", sec: "11.2", cat: "def", lab: { tab: "dual", preset: "geo" }, spark: "dual",
+        en: {
+          title: "Infinite Series & Partial Sums",
+          summary: "$\\sum_{n=1}^\\infty a_n$ converges to $s$ iff $\\lim_{n\\to\\infty} s_n = s$, where $s_n = \\sum_{i=1}^n a_i$. Crucial: $\\{a_n\\} \\ne \\{s_n\\}$!"
+        },
+        vn: {
+          title: "Chuỗi số vô hạn & Tổng riêng",
+          summary: "$\\sum_{n=1}^\\infty a_n$ hội tụ về $s$ khi và chỉ khi $\\lim_{n\\to\\infty} s_n = s$ với $s_n = \\sum_{i=1}^n a_i$. Phân biệt rõ $\\{a_n\\}$ và $\\{s_n\\}$!"
+        },
+        drawer: {
+          svg: "dual",
+          en: {
+            core: "Every series $\\sum a_n$ defines TWO distinct sequences: the sequence of <strong>terms</strong> $\\{a_n\\}$ and the sequence of <strong>partial sums</strong> $\\{s_n\\}$. The sum of the series is $\\lim s_n$.",
+            note: "Open Lab 1B to see $\\{a_n\\}$ (bars) and $\\{s_n\\}$ (curve) plotted simultaneously.",
+            reveals: [
+              { title: "Comparison Table: {aₙ} vs {sₙ}", body: "<table class='data-table'><tr><th>Object</th><th>Meaning</th><th>If ∑aₙ converges to s</th></tr><tr><td>$\\{a_n\\}$</td><td>Individual $n$-th term</td><td>$a_n \\to 0$</td></tr><tr><td>$\\{s_n\\}$</td><td>Cumulative sum $a_1+\\dots+a_n$</td><td>$s_n \\to s$</td></tr></table>" }
+            ]
+          },
+          vn: {
+            core: "Mỗi chuỗi $\\sum a_n$ gắn liền với HAI dãy số khác nhau: dãy <strong>số hạng</strong> $\\{a_n\\}$ và dãy <strong>tổng riêng</strong> $\\{s_n\\}$. Tổng của chuỗi chính là $\\lim s_n$.",
+            note: "Mở Lab 1B để quan sát đồng thời $\\{a_n\\}$ (cột) và $\\{s_n\\}$ (đường cong).",
+            reveals: [
+              { title: "Bảng so sánh: {aₙ} và {sₙ}", body: "<table class='data-table'><tr><th>Đối tượng</th><th>Ý nghĩa</th><th>Khi ∑aₙ hội tụ về s</th></tr><tr><td>$\\{a_n\\}$</td><td>Số hạng tổng quát thứ $n$</td><td>$a_n \\to 0$</td></tr><tr><td>$\\{s_n\\}$</td><td>Tổng tích lũy $a_1+\\dots+a_n$</td><td>$s_n \\to s$</td></tr></table>" }
+            ]
+          }
+        }
+      },
+      {
+        id: "c12", sec: "11.2", cat: "thm", lab: { tab: "dual", preset: "geo" }, spark: "geoTri",
+        en: {
+          title: "Geometric Series Theorem",
+          summary: "$\\sum_{n=1}^\\infty a r^{n-1} = \\frac{a}{1-r}$ if $|r| < 1$; diverges if $|r| \\ge 1$ ($a \\ne 0$)."
+        },
+        vn: {
+          title: "Định lý chuỗi hình học",
+          summary: "$\\sum_{n=1}^\\infty a r^{n-1} = \\frac{a}{1-r}$ khi $|r| < 1$; phân kỳ khi $|r| \\ge 1$ ($a \\ne 0$)."
+        },
+        drawer: {
+          svg: "geoTri",
+          en: {
+            core: "One of the rare series families with an exact closed-form partial sum $s_n = \\frac{a(1-r^n)}{1-r}$ ($r \\ne 1$).",
+            note: "In words: Sum = (first term) / (1 − common ratio). Always verify the starting index $n$ to find the true first term!",
+            reveals: [
+              { title: "Algebraic Proof", body: "Subtract $r s_n = ar + ar^2 + \\dots + ar^n$ from $s_n = a + ar + \\dots + ar^{n-1}$ to get $(1-r)s_n = a(1-r^n) \\implies s_n = \\frac{a(1-r^n)}{1-r}$. As $n\\to\\infty$, $r^n \\to 0$ iff $|r|<1$, giving $s = \\frac{a}{1-r}$." },
+              { title: "Geometric Similar-Triangles Proof", body: "In the SVG diagram above, by similar right triangles: $\\frac{s}{a} = \\frac{a}{a - ar} \\implies s = \\frac{a}{1-r}$." }
+            ]
+          },
+          vn: {
+            core: "Một trong số ít các lớp chuỗi có công thức tường minh cho tổng riêng $s_n = \\frac{a(1-r^n)}{1-r}$ ($r \\ne 1$).",
+            note: "Mẹo nhớ: Tổng = (số hạng đầu) / (1 − công bội). Luôn kiểm tra chỉ số bắt đầu $n$ để xác định đúng số hạng đầu!",
+            reveals: [
+              { title: "Chứng minh đại số", body: "Lấy $s_n - r s_n = a - ar^n \\implies s_n = \\frac{a(1-r^n)}{1-r}$. Khi $n\\to\\infty$, $r^n \\to 0$ khi và chỉ khi $|r|<1$, suy ra $s = \\frac{a}{1-r}$." },
+              { title: "Chứng minh hình học (Tam giác đồng dạng)", body: "Từ hình SVG bên trên, theo tam giác đồng dạng: $\\frac{s}{a} = \\frac{a}{a - ar} \\implies s = \\frac{a}{1-r}$." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c13", sec: "11.2", cat: "prf", lab: { tab: "dual", preset: "harm" }, spark: "oresme",
+        en: {
+          title: "Divergence of the Harmonic Series",
+          summary: "$\\sum_{n=1}^\\infty \\frac{1}{n} = 1 + \\frac{1}{2} + \\frac{1}{3} + \\frac{1}{4} + \\dots$ diverges even though $\\frac{1}{n} \\to 0$."
+        },
+        vn: {
+          title: "Chứng minh Chuỗi điều hòa phân kỳ",
+          summary: "$\\sum_{n=1}^\\infty \\frac{1}{n} = 1 + \\frac{1}{2} + \\frac{1}{3} + \\frac{1}{4} + \\dots$ phân kỳ mặc dù $\\frac{1}{n} \\to 0$."
+        },
+        drawer: {
+          svg: "oresme",
+          en: {
+            core: "Proved by Nicole Oresme (c. 1350) by grouping terms into blocks of size $2^k$, each summing to more than $\\frac{1}{2}$.",
+            note: "Open Lab 1B (Harmonic preset) to see the color-coded $2^k$ Oresme blocks.",
+            reveals: [
+              { title: "Oresme's 2ᵏ Block-Grouping Proof", body: "$s_2 = 1 + \\frac{1}{2}$<br/>$s_4 = 1 + \\frac{1}{2} + (\\frac{1}{3}+\\frac{1}{4}) > 1 + \\frac{1}{2} + (\\frac{1}{4}+\\frac{1}{4}) = 1 + \\frac{2}{2}$<br/>$s_8 > 1 + \\frac{3}{2}$, and in general $s_{2^k} > 1 + \\frac{k}{2} \\to \\infty$. Thus $\\{s_n\\}$ diverges." }
+            ]
+          },
+          vn: {
+            core: "Được Nicole Oresme chứng minh (khoảng năm 1350) bằng cách nhóm các số hạng thành từng khối kích thước $2^k$, mỗi khối có tổng lớn hơn $\\frac{1}{2}$.",
+            note: "Mở Lab 1B (mẫu Chuỗi điều hòa) để xem các khối Oresme $2^k$ được tô màu.",
+            reveals: [
+              { title: "Chứng minh nhóm khối 2ᵏ của Oresme", body: "$s_2 = 1 + \\frac{1}{2}$<br/>$s_4 = 1 + \\frac{1}{2} + (\\frac{1}{3}+\\frac{1}{4}) > 1 + \\frac{1}{2} + (\\frac{1}{4}+\\frac{1}{4}) = 1 + \\frac{2}{2}$<br/>$s_8 > 1 + \\frac{3}{2}$, tổng quát $s_{2^k} > 1 + \\frac{k}{2} \\to \\infty$. Vậy $\\{s_n\\}$ phân kỳ." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c14", sec: "11.2", cat: "thm",
+        en: {
+          title: "Test for Divergence & Necessary Condition",
+          summary: "If $\\sum a_n$ converges $\\implies \\lim a_n = 0$. Contrapositive: if $\\lim a_n \\ne 0$ or DNE $\\implies \\sum a_n$ diverges."
+        },
+        vn: {
+          title: "Tiêu chuẩn phân kỳ & Điều kiện cần",
+          summary: "Nếu $\\sum a_n$ hội tụ $\\implies \\lim a_n = 0$. Phản đảo: nếu $\\lim a_n \\ne 0$ hoặc không tồn tại $\\implies \\sum a_n$ phân kỳ."
+        },
+        drawer: {
+          svg: "dual",
+          en: {
+            core: "<strong>CRITICAL WARNING:</strong> The converse is FALSE! Finding $\\lim a_n = 0$ tells you NOTHING about convergence (witness the Harmonic Series $\\sum \\frac{1}{n}$).",
+            reveals: [
+              { title: "Proof of Necessary Condition", body: "Since $a_n = s_n - s_{n-1}$ and $\\lim s_n = s = \\lim s_{n-1}$, we get $\\lim a_n = s - s = 0$." },
+              { title: "Quick Misconception Check", body: "<em>\"Since $\\lim \\frac{1}{\\sqrt{n}} = 0$, $\\sum \\frac{1}{\\sqrt{n}}$ converges.\"</em> — <strong>FALSE!</strong> Test for Divergence can only prove divergence, never convergence." }
+            ]
+          },
+          vn: {
+            core: "<strong>CẢNH BÁO QUAN TRỌNG:</strong> Mệnh đề đảo là SAI! Nếu $\\lim a_n = 0$, ta KHÔNG kết luận được gì về sự hội tụ (ví dụ: Chuỗi điều hòa $\\sum \\frac{1}{n}$).",
+            reveals: [
+              { title: "Chứng minh Điều kiện cần", body: "Vì $a_n = s_n - s_{n-1}$ và $\\lim s_n = s = \\lim s_{n-1}$, nên $\\lim a_n = s - s = 0$." },
+              { title: "Kiểm tra ngộ nhận phổ biến", body: "<em>\"Vì $\\lim \\frac{1}{\\sqrt{n}} = 0$ nên $\\sum \\frac{1}{\\sqrt{n}}$ hội tụ.\"</em> — <strong>SAI!</strong> Tiêu chuẩn phân kỳ chỉ dùng để kết luận phân kỳ, không bao giờ chứng minh hội tụ." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c15", sec: "11.2", cat: "thm",
+        en: {
+          title: "Linearity & Finite-Term Invariance",
+          summary: "For convergent $\\sum a_n, \\sum b_n$: $\\sum (c a_n \\pm b_n) = c\\sum a_n \\pm \\sum b_n$. Adding/dropping finitely many terms preserves convergence."
+        },
+        vn: {
+          title: "Tính tuyến tính & Bất biến hữu hạn số hạng",
+          summary: "Với $\\sum a_n, \\sum b_n$ hội tụ: $\\sum (c a_n \\pm b_n) = c\\sum a_n \\pm \\sum b_n$. Thêm/bớt hữu hạn số hạng không đổi tính hội tụ."
+        },
+        drawer: {
+          svg: "dual",
+          en: {
+            core: "Follows directly from the Limit Laws applied to partial sums $u_n = \\sum_{i=1}^n (c a_i \\pm b_i) = c s_n \\pm t_n$.",
+            reveals: [
+              { title: "Useful Corollaries", body: "• Convergent + Divergent = <strong>Divergent</strong> (proved by contradiction).<br/>• Divergent + Divergent = <em>Could converge or diverge</em> (e.g., $\\sum 1 + \\sum (-1)$)." }
+            ]
+          },
+          vn: {
+            core: "Suy ra trực tiếp từ Quy tắc giới hạn áp dụng cho dãy tổng riêng $u_n = \\sum_{i=1}^n (c a_i \\pm b_i) = c s_n \\pm t_n$.",
+            reveals: [
+              { title: "Các hệ quả hữu ích", body: "• Hội tụ + Phân kỳ = <strong>Phân kỳ</strong> (chứng minh bằng phản chứng).<br/>• Phân kỳ + Phân kỳ = <em>Có thể hội tụ hoặc phân kỳ</em> (vd: $\\sum 1 + \\sum (-1)$)." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c16", sec: "11.2", cat: "exm", lab: { tab: "dual", preset: "tele" },
+        en: {
+          title: "Canonical: Telescoping Series",
+          summary: "$\\sum_{n=1}^\\infty \\frac{1}{n(n+1)} = \\sum (\\frac{1}{n} - \\frac{1}{n+1}) \\implies s_n = 1 - \\frac{1}{n+1} \\to 1$."
+        },
+        vn: {
+          title: "Ví dụ: Chuỗi khử liên tiếp",
+          summary: "$\\sum_{n=1}^\\infty \\frac{1}{n(n+1)} = \\sum (\\frac{1}{n} - \\frac{1}{n+1}) \\implies s_n = 1 - \\frac{1}{n+1} \\to 1$."
+        },
+        drawer: {
+          svg: "dual",
+          en: {
+            core: "Use partial fractions to split $a_n$ into a difference of consecutive terms so intermediate terms cancel in pairs.",
+            reveals: [
+              { title: "Step-by-Step Cancellation", body: "$s_n = (1 - \\cancel{\\frac{1}{2}}) + (\\cancel{\\frac{1}{2}} - \\cancel{\\frac{1}{3}}) + \\dots + (\\cancel{\\frac{1}{n}} - \\frac{1}{n+1}) = 1 - \\frac{1}{n+1}$.<br/>Taking $\\lim_{n\\to\\infty} s_n = 1$." }
+            ]
+          },
+          vn: {
+            core: "Phân tích phân thức đơn giản để tách $a_n$ thành hiệu hai số hạng liên tiếp giúp các số hạng trung gian tự triệt tiêu.",
+            reveals: [
+              { title: "Triệt tiêu từng bước", body: "$s_n = (1 - \\cancel{\\frac{1}{2}}) + (\\cancel{\\frac{1}{2}} - \\cancel{\\frac{1}{3}}) + \\dots + (\\cancel{\\frac{1}{n}} - \\frac{1}{n+1}) = 1 - \\frac{1}{n+1}$.<br/>Lấy giới hạn $\\lim_{n\\to\\infty} s_n = 1$." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c17", sec: "11.2", cat: "exm",
+        en: {
+          title: "Canonical: Repeating Decimals & Divergence Filter",
+          summary: "(a) $2.3\\overline{17} = \\frac{1147}{495}$ via geometric series; (b) $\\sum \\frac{n^2}{5n^2+4}$ diverges since $\\lim a_n = \\frac{1}{5} \\ne 0$."
+        },
+        vn: {
+          title: "Ví dụ: Số thập phân tuần hoàn & Sàng lọc phân kỳ",
+          summary: "(a) $2.3\\overline{17} = \\frac{1147}{495}$ qua chuỗi hình học; (b) $\\sum \\frac{n^2}{5n^2+4}$ phân kỳ vì $\\lim a_n = \\frac{1}{5} \\ne 0$."
+        },
+        drawer: {
+          svg: "geoTri",
+          en: {
+            core: "Two essential classroom illustrations: converting repeating decimals to rationals and using the Test for Divergence as a 5-second filter.",
+            reveals: [
+              { title: "(a) Repeating Decimal 2.3171717...", body: "$2.3\\overline{17} = 2.3 + \\frac{17}{10^3} + \\frac{17}{10^5} + \\dots = \\frac{23}{10} + \\frac{17/1000}{1 - 1/100} = \\frac{23}{10} + \\frac{17}{990} = \\frac{1147}{495}$." },
+              { title: "(b) Divergence Filter", body: "$\\lim_{n\\to\\infty} \\frac{n^2}{5n^2+4} = \\frac{1}{5} \\ne 0 \\implies$ diverges immediately by the Test for Divergence." }
+            ]
+          },
+          vn: {
+            core: "Hai minh họa kinh điển trên lớp: đổi số thập phân vô hạn tuần hoàn ra phân số và dùng Tiêu chuẩn phân kỳ như bộ lọc 5 giây.",
+            reveals: [
+              { title: "(a) Số thập phân 2.3171717...", body: "$2.3\\overline{17} = 2.3 + \\frac{17}{10^3} + \\frac{17}{10^5} + \\dots = \\frac{23}{10} + \\frac{17/1000}{1 - 1/100} = \\frac{23}{10} + \\frac{17}{990} = \\frac{1147}{495}$." },
+              { title: "(b) Sàng lọc phân kỳ", body: "$\\lim_{n\\to\\infty} \\frac{n^2}{5n^2+4} = \\frac{1}{5} \\ne 0 \\implies$ phân kỳ ngay lập tức theo Tiêu chuẩn phân kỳ." }
+            ]
+          }
+        }
+      },
+      {
+        id: "c18", sec: "11.2", cat: "exc", lab: { tab: "model", preset: "ball" },
+        en: {
+          title: "Practice Set 11.2 (3 Curated Drills)",
+          summary: "Exact geometric/telescoping sums, rapid divergence filter, and real-world models (bouncing ball & drug dosage)."
+        },
+        vn: {
+          title: "Bài tập thực hành 11.2 (3 bài chọn lọc)",
+          summary: "Tính tổng chính xác, sàng lọc phân kỳ nhanh, và mô hình thực tế (bóng nảy & tích lũy liều thuốc)."
+        },
+        drawer: {
+          svg: "geoTri",
+          en: {
+            core: "Curated exercises from Stewart 11.2. Launch Lab 1C to visualize the Bouncing Ball model live!",
+            reveals: [
+              { title: "Ex 1: Exact Sums", body: "(a) $\\sum_{n=1}^\\infty 5(-\\frac{2}{3})^{n-1} = \\frac{5}{1 - (-2/3)} = 3$.<br/>(b) $\\sum_{n=2}^\\infty \\frac{2}{n^2-1} = \\sum_{n=2}^\\infty (\\frac{1}{n-1} - \\frac{1}{n+1}) \\implies s_n = 1 + \\frac{1}{2} - \\frac{1}{n} - \\frac{1}{n+1} \\to \\frac{3}{2}$." },
+              { title: "Ex 2: Rapid Divergence Filter", body: "(a) $\\lim \\ln\\frac{n^2+1}{2n^2+1} = \\ln\\frac{1}{2} \\ne 0 \\implies$ Diverges.<br/>(b) $\\lim \\arctan n = \\frac{\\pi}{2} \\ne 0 \\implies$ Diverges." },
+              { title: "Ex 3: Bouncing Ball & Drug Dosage", body: "<strong>Bouncing Ball:</strong> $D = H + 2Hr + 2Hr^2 + \\dots = H + \\frac{2Hr}{1-r} = H\\frac{1+r}{1-r}$.<br/><strong>Drug Dosage:</strong> $150$ mg daily, $5\\%$ remains $\\implies Q = \\sum_{n=0}^\\infty 150(0.05)^n = \\frac{150}{0.95} \\approx 157.89$ mg." }
+            ]
+          },
+          vn: {
+            core: "Các bài tập chọn lọc từ Stewart 11.2. Mở Lab 1C để trực quan hóa mô hình Bóng nảy!",
+            reveals: [
+              { title: "Bài 1: Tính tổng chính xác", body: "(a) $\\sum_{n=1}^\\infty 5(-\\frac{2}{3})^{n-1} = \\frac{5}{1 - (-2/3)} = 3$.<br/>(b) $\\sum_{n=2}^\\infty \\frac{2}{n^2-1} = \\sum_{n=2}^\\infty (\\frac{1}{n-1} - \\frac{1}{n+1}) \\implies s_n = 1 + \\frac{1}{2} - \\frac{1}{n} - \\frac{1}{n+1} \\to \\frac{3}{2}$." },
+              { title: "Bài 2: Sàng lọc phân kỳ nhanh", body: "(a) $\\lim \\ln\\frac{n^2+1}{2n^2+1} = \\ln\\frac{1}{2} \\ne 0 \\implies$ Phân kỳ.<br/>(b) $\\lim \\arctan n = \\frac{\\pi}{2} \\ne 0 \\implies$ Phân kỳ." },
+              { title: "Bài 3: Bóng nảy & Tích lũy thuốc", body: "<strong>Bóng nảy:</strong> $D = H + 2Hr + 2Hr^2 + \\dots = H + \\frac{2Hr}{1-r} = H\\frac{1+r}{1-r}$.<br/><strong>Liều thuốc:</strong> Uống $150$ mg/ngày, còn lại $5\\%$ $\\implies Q = \\sum_{n=0}^\\infty 150(0.05)^n = \\frac{150}{0.95} \\approx 157.89$ mg." }
+            ]
+          }
+        }
+      }
+    ];
+
+    /* ------------------------------------------------------------------------
+       3. STATE & PERSISTENCE
+       ------------------------------------------------------------------------ */
+    let state = {
+      theme: localStorage.getItem('ch11_theme') || 'light',
+      lang: localStorage.getItem('ch11_lang') || 'en',
+      secFilter: 'all',
+      catFilter: 'all',
+      drawerCardId: null,
+      drawerLang: 'en',
+      activeLab: 'eps'
+    };
+
+    /* ------------------------------------------------------------------------
+       4. INLINE MINI SPARK SVGs & DRAWER SVGs
+       ------------------------------------------------------------------------ */
+    function getSparkSVG(type, large = false) {
+      const h = large ? 130 : 44;
+      const w = large ? 540 : 240;
+      const s = getComputedStyle(document.documentElement);
+      const blue = s.getPropertyValue('--cat-def').trim();
+      const green = s.getPropertyValue('--cat-thm').trim();
+      const violet = s.getPropertyValue('--cat-prf').trim();
+      const muted = s.getPropertyValue('--text-muted').trim();
+      const border = s.getPropertyValue('--border-strong').trim();
+
+      if (type === 'dots') {
+        const pts = [1,2,3,4,5,6,7,8,9,10].map(n => {
+          const x = 14 + (n - 1) * ((w - 28) / 9);
+          const y = h - 10 - (n / (n + 1)) * (h - 22);
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${large ? 4 : 2.5}" fill="${blue}" />`;
+        }).join('');
+        return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">
+          <line x1="8" y1="${h-8}" x2="${w-8}" y2="${h-8}" stroke="${border}" stroke-width="1" />
+          <line x1="8" y1="12" x2="${w-8}" y2="12" stroke="${blue}" stroke-width="1" stroke-dasharray="3 3" opacity="0.6" />
+          ${pts}
+        </svg>`;
+      }
+      if (type === 'epsN') {
+        const mid = h / 2, band = large ? 22 : 9;
+        const pts = Array.from({length: 12}, (_, i) => {
+          const x = 14 + i * ((w - 28) / 11);
+          const y = mid + Math.pow(-1, i) * ((h * 0.42) / (i + 1.1));
+          const col = i >= 5 ? green : blue;
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${large ? 4 : 2.3}" fill="${col}" />`;
+        }).join('');
+        return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">
+          <rect x="0" y="${mid - band}" width="${w}" height="${band * 2}" fill="${green}" fill-opacity="0.14" />
+          <line x1="0" y1="${mid}" x2="${w}" y2="${mid}" stroke="${green}" stroke-width="1" stroke-dasharray="4 3" />
+          <line x1="${w*0.44}" y1="4" x2="${w*0.44}" y2="${h-4}" stroke="${muted}" stroke-width="1" stroke-dasharray="2 2" />
+          ${pts}
+        </svg>`;
+      }
+      if (type === 'squeeze') {
+        let top = [], bot = [], mid = [];
+        for (let i = 0; i < 12; i++) {
+          const x = 14 + i * ((w - 28) / 11);
+          const env = (h * 0.4) / (i * 0.4 + 1);
+          top.push(`<circle cx="${x.toFixed(1)}" cy="${(h/2 - env).toFixed(1)}" r="${large?3:1.8}" fill="${muted}" />`);
+          bot.push(`<circle cx="${x.toFixed(1)}" cy="${(h/2 + env).toFixed(1)}" r="${large?3:1.8}" fill="${muted}" />`);
+          mid.push(`<circle cx="${x.toFixed(1)}" cy="${(h/2 + Math.sin(i*1.9)*env*0.8).toFixed(1)}" r="${large?4:2.4}" fill="${green}" />`);
+        }
+        return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">
+          <line x1="8" y1="${h/2}" x2="${w-8}" y2="${h/2}" stroke="${border}" stroke-width="1" stroke-dasharray="3 3" />
+          ${top.join('')}${bot.join('')}${mid.join('')}
+        </svg>`;
+      }
+      if (type === 'mono') {
+        const pts = Array.from({length: 10}, (_, i) => {
+          const x = 14 + i * ((w - 28) / 9);
+          const y = h - 10 - (1 - Math.exp(-0.35 * (i + 1))) * (h - 26);
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${large ? 4 : 2.3}" fill="${violet}" />`;
+        }).join('');
+        return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">
+          <line x1="8" y1="10" x2="${w-8}" y2="10" stroke="${muted}" stroke-width="1" />
+          <line x1="8" y1="18" x2="${w-8}" y2="18" stroke="${violet}" stroke-width="1.2" stroke-dasharray="4 3" />
+          ${pts}
+        </svg>`;
+      }
+      if (type === 'geoTri') {
+        return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">
+          <polygon points="18,${h-8} ${w*0.55},${h-8} ${w*0.55},10" fill="${green}" fill-opacity="0.14" stroke="${green}" stroke-width="1.4" />
+          <line x1="18" y1="${h*0.48}" x2="${w*0.55}" y2="${h*0.48}" stroke="${blue}" stroke-width="1.2" />
+          <line x1="${w*0.36}" y1="${h*0.28}" x2="${w*0.55}" y2="${h*0.28}" stroke="${blue}" stroke-width="1" />
+          ${large ? `<text x="${w*0.58}" y="${h*0.55}" fill="${green}" font-size="12" font-family="monospace">s = a / (1 - r)</text>` : ''}
+        </svg>`;
+      }
+      if (type === 'oresme') {
+        const blocks = [
+          { n: 1, col: blue }, { n: 1, col: green }, { n: 2, col: violet }, { n: 4, col: blue }
+        ];
+        let x = 12, rects = '';
+        blocks.forEach((b, bi) => {
+          const bw = (w - 24) / 4 - 4;
+          rects += `<rect x="${x}" y="10" width="${bw}" height="${h-20}" rx="4" fill="${b.col}" fill-opacity="0.18" stroke="${b.col}" stroke-width="1.2" />`;
+          if (large) rects += `<text x="${x + bw/2}" y="${h/2 + 4}" text-anchor="middle" fill="${b.col}" font-size="11" font-family="monospace">≥ 1/2</text>`;
+          x += bw + 5;
+        });
+        return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">${rects}</svg>`;
+      }
+      // dual / default
+      let bars = '', linePts = [];
+      let sum = 0;
+      for (let i = 0; i < 8; i++) {
+        const x = 16 + i * ((w - 32) / 7);
+        const an = Math.pow(0.62, i);
+        sum += an;
+        const bh = (an / 2.6) * (h - 16);
+        const sy = h - 8 - (sum / 2.8) * (h - 16);
+        bars += `<rect x="${(x - 4).toFixed(1)}" y="${(h - 8 - bh).toFixed(1)}" width="8" height="${bh.toFixed(1)}" fill="${blue}" fill-opacity="0.35" rx="1.5" />`;
+        linePts.push(`${x.toFixed(1)},${sy.toFixed(1)}`);
+      }
+      return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="auto">
+        <line x1="8" y1="${h-8}" x2="${w-8}" y2="${h-8}" stroke="${border}" stroke-width="1" />
+        ${bars}
+        <polyline points="${linePts.join(' ')}" fill="none" stroke="${green}" stroke-width="1.8" />
+      </svg>`;
+    }
+
+    /* ------------------------------------------------------------------------
+       5. RENDER ATOMIC BILINGUAL CARDS GRID
+       ------------------------------------------------------------------------ */
+    function renderCards() {
+      const grid = document.getElementById('cards-grid');
+      const filtered = CARDS.filter(c => {
+        const okSec = state.secFilter === 'all' || c.sec === state.secFilter;
+        const okCat = state.catFilter === 'all' || c.cat === state.catFilter;
+        return okSec && okCat;
+      });
+
+      const isVN = state.lang === 'vn';
+      document.getElementById('cards-count-label').textContent = isVN
+        ? `Đang hiển thị ${filtered.length} / ${CARDS.length} thẻ • Nhấn vào bất kỳ thẻ nào để lật EN ↔ VN`
+        : `Showing ${filtered.length} of ${CARDS.length} cards • Click any card to flip EN ↔ VN`;
+
+      grid.innerHTML = filtered.map(c => {
+        const sparkHTML = c.spark ? `<div class="spark-svg-wrap">${getSparkSVG(c.spark, false)}</div>` : '';
+        const labBtnEN = c.lab ? `<button class="action-btn lab-btn" onclick="event.stopPropagation(); openLabModal('${c.lab.tab}', '${c.lab.preset}')">${UI.en.openLab}</button>` : '';
+        const labBtnVN = c.lab ? `<button class="action-btn lab-btn" onclick="event.stopPropagation(); openLabModal('${c.lab.tab}', '${c.lab.preset}')">${UI.vn.openLab}</button>` : '';
+
+        return `
+          <article class="flip-card cat-${c.cat} ${isVN ? 'is-flipped' : ''}" id="card-${c.id}" onclick="this.classList.toggle('is-flipped')">
+            <div class="flip-inner">
+              <!-- FRONT: ENGLISH -->
+              <div class="flip-face flip-front">
+                <div class="card-meta">
+                  <div class="card-badges">
+                    <span class="sec-badge">${c.sec}</span>
+                    <span class="cat-badge">${CAT_LABELS[c.cat].en}</span>
+                  </div>
+                  <span class="flip-pill">EN → VN</span>
+                </div>
+                <div class="card-body-wrap">
+                  <h3 class="card-title">${c.en.title}</h3>
+                  <p class="card-summary">${c.en.summary}</p>
+                  ${sparkHTML}
+                </div>
+                <div class="card-actions">
+                  <button class="action-btn" onclick="event.stopPropagation(); openDrawer('${c.id}', 'en')">${UI.en.drillDown}</button>
+                  ${labBtnEN}
+                </div>
+              </div>
+
+              <!-- BACK: VIETNAMESE -->
+              <div class="flip-face flip-back">
+                <div class="card-meta">
+                  <div class="card-badges">
+                    <span class="sec-badge">${c.sec}</span>
+                    <span class="cat-badge">${CAT_LABELS[c.cat].vn}</span>
+                  </div>
+                  <span class="flip-pill">VN → EN</span>
+                </div>
+                <div class="card-body-wrap">
+                  <h3 class="card-title">${c.vn.title}</h3>
+                  <p class="card-summary">${c.vn.summary}</p>
+                  ${sparkHTML}
+                </div>
+                <div class="card-actions">
+                  <button class="action-btn" onclick="event.stopPropagation(); openDrawer('${c.id}', 'vn')">${UI.vn.drillDown}</button>
+                  ${labBtnVN}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      renderMathIn(grid);
+    }
+
+    function flipAllCards() {
+      document.querySelectorAll('#cards-grid .flip-card').forEach(c => c.classList.toggle('is-flipped'));
+    }
+
+    function setSectionFilter(sec) {
+      state.secFilter = sec;
+      document.querySelectorAll('.sec-tab').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+      renderCards();
+    }
+
+    function setCatFilter(cat) {
+      state.catFilter = cat;
+      document.querySelectorAll('.cat-pill').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+      renderCards();
+    }
+
+    /* ------------------------------------------------------------------------
+       6. SLIDE-OVER DRILL-DOWN DRAWER
+       ------------------------------------------------------------------------ */
+    function openDrawer(cardId, lang) {
+      state.drawerCardId = cardId;
+      state.drawerLang = lang || state.lang;
+      renderDrawerContent();
+      document.getElementById('drawer-backdrop').classList.add('open');
+      document.getElementById('drawer').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      document.getElementById('drawer').classList.remove('open');
+    }
+
+    function toggleDrawerLang() {
+      state.drawerLang = state.drawerLang === 'en' ? 'vn' : 'en';
+      renderDrawerContent();
+    }
+
+    function renderDrawerContent() {
+      const card = CARDS.find(c => c.id === state.drawerCardId);
+      if (!card) return;
+      const L = state.drawerLang;
+      const d = card.drawer[L];
+
+      document.getElementById('drawer-sec').textContent = card.sec;
+      const catEl = document.getElementById('drawer-cat');
+      catEl.textContent = CAT_LABELS[card.cat][L];
+      catEl.className = `cat-badge`;
+      catEl.style.background = `var(--cat-${card.cat}-soft)`;
+      catEl.style.color = `var(--cat-${card.cat})`;
+
+      document.getElementById('drawer-title').innerHTML = card[L].title;
+      document.getElementById('drawer-lang-btn').textContent = L === 'en' ? 'EN → VN' : 'VN → EN';
+
+      const revealsHTML = (d.reveals || []).map(r => `
+        <div class="reveal-item">
+          <button class="reveal-trigger" onclick="this.parentElement.classList.toggle('open')">
+            <span>${r.title}</span>
+            <span class="reveal-chevron">▼</span>
+          </button>
+          <div class="reveal-content">${r.body}</div>
+        </div>
+      `).join('');
+
+      const labCTA = card.lab
+        ? `<button class="icon-btn lab-cta" style="align-self:flex-start;" onclick="closeDrawer(); openLabModal('${card.lab.tab}', '${card.lab.preset}')">⚡ ${L === 'en' ? 'Launch Related SVG Lab' : 'Mở Phòng thực hành SVG'}</button>`
+        : '';
+
+      const body = document.getElementById('drawer-body');
+      body.innerHTML = `
+        <div class="drawer-svg-card">${getSparkSVG(card.drawer.svg, true)}</div>
+        <div class="drawer-section">
+          <div class="drawer-section-label">${L === 'en' ? 'Core Statement & Intuition' : 'Phát biểu trọng tâm & Trực giác'}</div>
+          <p style="font-size:13.8px; color:var(--text-primary); line-height:1.6;">${d.core}</p>
+        </div>
+        ${d.note ? `<div class="lecturer-note">${d.note}</div>` : ''}
+        ${revealsHTML}
+        ${labCTA}
+      `;
+
+      renderMathIn(document.getElementById('drawer'));
+    }
+
+    /* ------------------------------------------------------------------------
+       7. INTERACTIVE SVG LAB MODAL (3 LIVE SANDBOXES)
+       ------------------------------------------------------------------------ */
+    function openLabModal(tab = 'eps', preset = null) {
+      document.getElementById('lab-modal').classList.add('open');
+      switchLabTab(tab);
+      if (preset) {
+        if (tab === 'eps') document.getElementById('eps-preset').value = preset;
+        if (tab === 'dual') document.getElementById('dual-preset').value = preset;
+        if (tab === 'model') document.getElementById('model-mode').value = preset;
+      }
+      renderActiveLab();
+    }
+
+    function closeLabModal() {
+      document.getElementById('lab-modal').classList.remove('open');
+    }
+
+    function switchLabTab(tab) {
+      state.activeLab = tab;
+      document.querySelectorAll('.lab-tab').forEach(b => b.classList.toggle('active', b.dataset.lab === tab));
+      document.querySelectorAll('.lab-panel').forEach(p => p.classList.toggle('active', p.id === `lab-panel-${tab}`));
+      renderActiveLab();
+    }
+
+    function renderActiveLab() {
+      if (state.activeLab === 'eps') renderEpsLab();
+      if (state.activeLab === 'dual') renderDualLab();
+      if (state.activeLab === 'model') renderModelLab();
+    }
+
+    // --- LAB 1A: ε-N SEQUENCE SANDBOX ---
+    function renderEpsLab() {
+      const preset = document.getElementById('eps-preset').value;
+      const eps = parseFloat(document.getElementById('eps-slider-e').value);
+      const Nmax = parseInt(document.getElementById('eps-slider-n').value, 10);
+      const r = parseFloat(document.getElementById('eps-slider-r').value);
+
+      document.getElementById('eps-val-e').textContent = eps.toFixed(2);
+      document.getElementById('eps-val-n').textContent = Nmax;
+      document.getElementById('eps-val-r').textContent = r.toFixed(2);
+      document.getElementById('eps-r-wrap').style.display = preset === 'geo' ? 'flex' : 'none';
+
+      let vals = [], L = 0, converges = true, Nreq = null;
+      if (preset === 'frac') {
+        L = 1;
+        Nreq = Math.max(0, Math.floor(1 / eps - 1));
+        for (let n = 1; n <= Nmax; n++) vals.push(n / (n + 1));
+      } else if (preset === 'alt') {
+        L = 0;
+        Nreq = Math.floor(1 / eps);
+        for (let n = 1; n <= Nmax; n++) vals.push(Math.pow(-1, n) / n);
+      } else if (preset === 'sin') {
+        L = 0;
+        Nreq = Math.floor(1 / (eps * eps));
+        for (let n = 1; n <= Nmax; n++) vals.push(Math.sin(n) / Math.sqrt(n));
+      } else {
+        // Geometric r^n
+        if (Math.abs(r) < 1) {
+          L = 0;
+          Nreq = r === 0 ? 0 : Math.max(0, Math.floor(Math.log(eps) / Math.log(Math.abs(r))));
+        } else if (r === 1) {
+          L = 1; Nreq = 0;
+        } else {
+          converges = false; L = null;
+        }
+        for (let n = 1; n <= Nmax; n++) vals.push(Math.pow(r, n));
+      }
+
+      const isVN = state.lang === 'vn';
+      document.getElementById('eps-metrics').innerHTML = `
+        <div class="metric-box"><span class="metric-label">${isVN ? 'Trạng thái' : 'Status'}</span><span class="metric-val ${converges ? 'metric-conv' : 'metric-div'}">${converges ? (isVN ? 'Hội tụ' : 'Convergent') : (isVN ? 'Phân kỳ!' : 'Divergent!')}</span></div>
+        <div class="metric-box"><span class="metric-label">${isVN ? 'Giới hạn L' : 'Limit L'}</span><span class="metric-val">${converges ? L : 'DNE'}</span></div>
+        <div class="metric-box"><span class="metric-label">${isVN ? 'Ngưỡng N(ε)' : 'Threshold N(ε)'}</span><span class="metric-val">${converges ? `N = ${Nreq}` : '—'}</span></div>
+        <div class="metric-box"><span class="metric-label">a_${Nmax}</span><span class="metric-val">${vals[vals.length-1].toFixed(4)}</span></div>
+      `;
+
+      const w = 840, h = 310, padL = 48, padR = 24, padT = 22, padB = 30;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      let minV = Math.min(...vals, converges ? L - eps : -1, -0.2);
+      let maxV = Math.max(...vals, converges ? L + eps : 1, 1.2);
+      minV = Math.max(minV, -3); maxV = Math.min(maxV, 3);
+      const mapX = n => padL + ((n - 1) / Math.max(1, Nmax - 1)) * plotW;
+      const mapY = v => padT + ((maxV - Math.max(minV, Math.min(maxV, v))) / (maxV - minV)) * plotH;
+
+      const s = getComputedStyle(document.documentElement);
+      const border = s.getPropertyValue('--border-strong').trim();
+      const blue = s.getPropertyValue('--cat-def').trim();
+      const green = s.getPropertyValue('--cat-thm').trim();
+      const rose = s.getPropertyValue('--cat-exc').trim();
+      const muted = s.getPropertyValue('--text-muted').trim();
+
+      let out = `<line x1="${padL}" y1="${mapY(0)}" x2="${w-padR}" y2="${mapY(0)}" stroke="${border}" stroke-width="1" />
+                 <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="${border}" stroke-width="1" />`;
+
+      if (converges) {
+        const yTop = mapY(L + eps), yBot = mapY(L - eps), yL = mapY(L);
+        out += `<rect x="${padL}" y="${yTop}" width="${plotW}" height="${Math.max(2, yBot - yTop)}" fill="${green}" fill-opacity="0.14" />`;
+        out += `<line x1="${padL}" y1="${yL}" x2="${w-padR}" y2="${yL}" stroke="${green}" stroke-width="1.5" stroke-dasharray="5 4" />`;
+        out += `<text x="${w-padR-4}" y="${yL-6}" text-anchor="end" fill="${green}" font-size="11" font-family="monospace">L = ${L}</text>`;
+        if (Nreq <= Nmax) {
+          const xN = mapX(Math.max(1, Nreq));
+          out += `<line x1="${xN}" y1="${padT}" x2="${xN}" y2="${h-padB}" stroke="${blue}" stroke-width="1.3" stroke-dasharray="3 3" />`;
+          out += `<text x="${xN+4}" y="${padT+12}" fill="${blue}" font-size="11" font-family="monospace">N=${Nreq}</text>`;
+        }
+      }
+
+      vals.forEach((v, i) => {
+        const n = i + 1;
+        const cx = mapX(n), cy = mapY(v);
+        const inside = converges && n > Nreq;
+        const col = !converges ? rose : (inside ? green : blue);
+        out += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4" fill="${col}" />`;
+      });
+
+      document.getElementById('svg-lab-eps').innerHTML = out;
+    }
+
+    // --- LAB 1B: DUAL-SEQUENCE {a_n} vs {s_n} ---
+    function renderDualLab() {
+      const preset = document.getElementById('dual-preset').value;
+      const N = parseInt(document.getElementById('dual-slider-n').value, 10);
+      const a = parseFloat(document.getElementById('dual-slider-a').value);
+      const r = parseFloat(document.getElementById('dual-slider-r').value);
+
+      document.getElementById('dual-val-n').textContent = N;
+      document.getElementById('dual-val-a').textContent = a.toFixed(1);
+      document.getElementById('dual-val-r').textContent = r.toFixed(2);
+      document.getElementById('dual-a-wrap').style.display = preset === 'geo' ? 'flex' : 'none';
+      document.getElementById('dual-r-wrap').style.display = preset === 'geo' ? 'flex' : 'none';
+
+      let terms = [], sums = [], converges = false, exact = null;
+      let sAcc = 0;
+      for (let n = 1; n <= N; n++) {
+        let an = 0;
+        if (preset === 'geo') an = a * Math.pow(r, n - 1);
+        else if (preset === 'tele') an = 1 / (n * (n + 1));
+        else if (preset === 'harm') an = 1 / n;
+        else an = n / (2 * n + 1);
+        sAcc += an;
+        terms.push(an);
+        sums.push(sAcc);
+      }
+
+      if (preset === 'geo') { converges = Math.abs(r) < 1; if (converges) exact = a / (1 - r); }
+      else if (preset === 'tele') { converges = true; exact = 1; }
+      else { converges = false; exact = null; }
+
+      const lastA = terms[N - 1], lastS = sums[N - 1];
+      const isVN = state.lang === 'vn';
+      document.getElementById('dual-metrics').innerHTML = `
+        <div class="metric-box"><span class="metric-label">a_${N}</span><span class="metric-val">${lastA.toFixed(4)}</span></div>
+        <div class="metric-box"><span class="metric-label">s_${N}</span><span class="metric-val">${lastS.toFixed(4)}</span></div>
+        <div class="metric-box"><span class="metric-label">${isVN ? 'Tổng chính xác s' : 'Exact Sum s'}</span><span class="metric-val">${exact !== null ? exact.toFixed(4) : '∞ / DNE'}</span></div>
+        <div class="metric-box"><span class="metric-label">${isVN ? 'Trạng thái' : 'Status'}</span><span class="metric-val ${converges ? 'metric-conv' : 'metric-div'}">${converges ? (isVN ? 'Hội tụ' : 'Convergent') : (isVN ? 'Phân kỳ' : 'Divergent')}</span></div>
+      `;
+
+      const w = 840, h = 310, padL = 48, padR = 24, padT = 22, padB = 30;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const allV = [...terms, ...sums, 0, ...(exact !== null ? [exact] : [])];
+      let minV = Math.min(...allV), maxV = Math.max(...allV);
+      if (maxV - minV < 1) { maxV += 0.5; minV -= 0.5; }
+      const pad = (maxV - minV) * 0.12;
+      minV -= pad; maxV += pad;
+
+      const mapX = i => padL + ((i + 0.5) / N) * plotW;
+      const mapY = v => padT + ((maxV - v) / (maxV - minV)) * plotH;
+      const y0 = mapY(0);
+
+      const st = getComputedStyle(document.documentElement);
+      const border = st.getPropertyValue('--border-strong').trim();
+      const blue = st.getPropertyValue('--cat-def').trim();
+      const green = st.getPropertyValue('--cat-thm').trim();
+      const amber = st.getPropertyValue('--cat-exm').trim();
+      const violet = st.getPropertyValue('--cat-prf').trim();
+
+      let out = `<line x1="${padL}" y1="${y0}" x2="${w-padR}" y2="${y0}" stroke="${border}" stroke-width="1.2" />
+                 <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="${border}" stroke-width="1.2" />`;
+
+      if (exact !== null) {
+        const yS = mapY(exact);
+        out += `<line x1="${padL}" y1="${yS}" x2="${w-padR}" y2="${yS}" stroke="${amber}" stroke-width="1.5" stroke-dasharray="5 4" />`;
+        out += `<text x="${w-padR-4}" y="${yS-6}" text-anchor="end" fill="${amber}" font-size="11" font-family="monospace">s = ${exact.toFixed(3)}</text>`;
+      }
+
+      const barW = Math.max(4, Math.min(18, (plotW / N) * 0.5));
+      terms.forEach((t, i) => {
+        const cx = mapX(i), cy = mapY(t);
+        let fill = blue;
+        if (preset === 'harm') {
+          const blk = Math.floor(Math.log2(i + 1));
+          fill = blk % 2 === 0 ? blue : violet;
+        }
+        out += `<rect x="${(cx - barW/2).toFixed(1)}" y="${Math.min(y0, cy).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(cy - y0).toFixed(1)}" fill="${fill}" fill-opacity="0.45" rx="2" />`;
+      });
+
+      const sPts = sums.map((v, i) => `${mapX(i).toFixed(1)},${mapY(v).toFixed(1)}`).join(' ');
+      out += `<polyline points="${sPts}" fill="none" stroke="${green}" stroke-width="2.2" />`;
+      sums.forEach((v, i) => {
+        out += `<circle cx="${mapX(i).toFixed(1)}" cy="${mapY(v).toFixed(1)}" r="3.5" fill="${green}" />`;
+      });
+
+      document.getElementById('svg-lab-dual').innerHTML = out;
+    }
+
+    // --- LAB 1C: BOUNCING BALL & COBWEB ---
+    function renderModelLab() {
+      const mode = document.getElementById('model-mode').value;
+      const N = parseInt(document.getElementById('model-slider-n').value, 10);
+      document.getElementById('model-val-n').textContent = N;
+
+      const isBall = mode === 'ball';
+      document.getElementById('ball-h-wrap').style.display = isBall ? 'flex' : 'none';
+      document.getElementById('ball-r-wrap').style.display = isBall ? 'flex' : 'none';
+      document.getElementById('cob-a1-wrap').style.display = isBall ? 'none' : 'flex';
+      document.getElementById('cob-c-wrap').style.display = isBall ? 'none' : 'flex';
+
+      const st = getComputedStyle(document.documentElement);
+      const border = st.getPropertyValue('--border-strong').trim();
+      const blue = st.getPropertyValue('--cat-def').trim();
+      const green = st.getPropertyValue('--cat-thm').trim();
+      const amber = st.getPropertyValue('--cat-exm').trim();
+      const w = 840, h = 310, padL = 44, padR = 24, padT = 22, padB = 30;
+      const isVN = state.lang === 'vn';
+
+      if (isBall) {
+        const H = parseFloat(document.getElementById('model-slider-h').value);
+        const r = parseFloat(document.getElementById('model-slider-r').value);
+        document.getElementById('model-val-h').textContent = H;
+        document.getElementById('model-val-r').textContent = r.toFixed(2);
+
+        let distN = H;
+        for (let k = 1; k <= N; k++) distN += 2 * H * Math.pow(r, k);
+        const distInf = H * (1 + r) / (1 - r);
+
+        document.getElementById('model-metrics').innerHTML = `
+          <div class="metric-box"><span class="metric-label">${isVN ? 'Quãng đường sau N lần' : 'Distance after N bounces'}</span><span class="metric-val">${distN.toFixed(2)} m</span></div>
+          <div class="metric-box"><span class="metric-label">${isVN ? 'Tổng quãng đường (∞)' : 'Total Distance (∞)'}</span><span class="metric-val metric-conv">${distInf.toFixed(2)} m</span></div>
+          <div class="metric-box"><span class="metric-label">${isVN ? 'Độ cao lần thứ N' : 'Height at bounce N'}</span><span class="metric-val">${(H * Math.pow(r, N)).toFixed(3)} m</span></div>
+        `;
+
+        const groundY = h - padB;
+        const mapY = y => groundY - (y / H) * (h - padT - padB - 10);
+        let x = padL + 10;
+        let pathD = `M ${x} ${mapY(H)} Q ${x + 18} ${mapY(H)}, ${x + 30} ${groundY}`;
+        x += 30;
+        let segW = 90;
+        for (let k = 1; k <= N; k++) {
+          const hk = H * Math.pow(r, k);
+          const nextW = Math.max(12, segW * Math.pow(r, 0.45));
+          if (x + nextW > w - padR) break;
+          pathD += ` Q ${x + nextW / 2} ${mapY(hk) - (groundY - mapY(hk)) * 0.85}, ${x + nextW} ${groundY}`;
+          x += nextW;
+          segW = nextW;
+        }
+
+        document.getElementById('svg-lab-model').innerHTML = `
+          <line x1="${padL}" y1="${groundY}" x2="${w-padR}" y2="${groundY}" stroke="${border}" stroke-width="1.5" />
+          <path d="${pathD}" fill="none" stroke="${blue}" stroke-width="2.2" />
+          <circle cx="${padL + 10}" cy="${mapY(H)}" r="5" fill="${amber}" />
+        `;
+      } else {
+        // Cobweb for a_{n+1} = 0.5*(a_n + c)
+        const a1 = parseFloat(document.getElementById('model-slider-a1').value);
+        const c = parseFloat(document.getElementById('model-slider-c').value);
+        document.getElementById('model-val-a1').textContent = a1.toFixed(1);
+        document.getElementById('model-val-c').textContent = c.toFixed(1);
+
+        let curr = a1;
+        let seq = [curr];
+        for (let k = 1; k <= N; k++) { curr = 0.5 * (curr + c); seq.push(curr); }
+
+        document.getElementById('model-metrics').innerHTML = `
+          <div class="metric-box"><span class="metric-label">a₁</span><span class="metric-val">${a1.toFixed(2)}</span></div>
+          <div class="metric-box"><span class="metric-label">a_${N+1}</span><span class="metric-val">${seq[seq.length-1].toFixed(4)}</span></div>
+          <div class="metric-box"><span class="metric-label">${isVN ? 'Giới hạn L = c' : 'Limit L = c'}</span><span class="metric-val metric-conv">${c.toFixed(2)}</span></div>
+        `;
+
+        const maxAxis = 11;
+        const size = Math.min(w - padL - padR, h - padT - padB);
+        const ox = (w - size) / 2, oy = padT;
+        const mx = v => ox + (v / maxAxis) * size;
+        const my = v => oy + size - (v / maxAxis) * size;
+
+        let cobPts = `${mx(seq[0]).toFixed(1)},${my(0).toFixed(1)}`;
+        for (let i = 0; i < seq.length - 1; i++) {
+          cobPts += ` ${mx(seq[i]).toFixed(1)},${my(seq[i+1]).toFixed(1)} ${mx(seq[i+1]).toFixed(1)},${my(seq[i+1]).toFixed(1)}`;
+        }
+
+        document.getElementById('svg-lab-model').innerHTML = `
+          <rect x="${ox}" y="${oy}" width="${size}" height="${size}" fill="none" stroke="${border}" stroke-width="1" />
+          <line x1="${mx(0)}" y1="${my(0)}" x2="${mx(maxAxis)}" y2="${my(maxAxis)}" stroke="${border}" stroke-width="1.3" stroke-dasharray="4 3" />
+          <line x1="${mx(0)}" y1="${my(0.5*c)}" x2="${mx(maxAxis)}" y2="${my(0.5*(maxAxis+c))}" stroke="${green}" stroke-width="2" />
+          <polyline points="${cobPts}" fill="none" stroke="${blue}" stroke-width="1.8" />
+          <circle cx="${mx(c)}" cy="${my(c)}" r="4.5" fill="${amber}" />
+        `;
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       8. THEME, LANGUAGE, NAVIGATION & SHORTCUTS
+       ------------------------------------------------------------------------ */
+    function setGlobalLang(lang) {
+      state.lang = lang;
+      localStorage.setItem('ch11_lang', lang);
+      document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-lang-vn').classList.toggle('active', lang === 'vn');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (UI[lang][k]) el.textContent = UI[lang][k];
+      });
+
+      renderCards();
+      if (document.getElementById('drawer').classList.contains('open')) {
+        state.drawerLang = lang;
+        renderDrawerContent();
+      }
+      if (document.getElementById('lab-modal').classList.contains('open')) renderActiveLab();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      localStorage.setItem('ch11_theme', state.theme);
+      applyTheme();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('theme-icon').textContent = state.theme === 'light' ? '☾' : '☀';
+      renderCards();
+      if (document.getElementById('drawer').classList.contains('open')) renderDrawerContent();
+      if (document.getElementById('lab-modal').classList.contains('open')) renderActiveLab();
+    }
+
+    function handleSiblingNav(e, href) {
+      e.preventDefault();
+      const toast = document.getElementById('toast');
+      toast.textContent = state.lang === 'en'
+        ? `${href} will connect seamlessly once generated in the next phase.`
+        : `Tệp ${href} sẽ tự động kết nối sau khi được tạo ở bước tiếp theo.`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      const k = e.key.toLowerCase();
+      if (k === 'l') setGlobalLang(state.lang === 'en' ? 'vn' : 'en');
+      if (k === 't') toggleTheme();
+      if (k === 'f') flipAllCards();
+      if (k === 'escape') { closeDrawer(); closeLabModal(); }
+    });
+
+    window.addEventListener('load', () => {
+      applyTheme();
+      setGlobalLang(state.lang);
+      setTimeout(() => renderMathIn(document.body), 250);
+    });
+  </script>
+</body>
+</html>
