@@ -17,7 +17,7 @@
 
   <style>
     /* ==========================================================================
-       1. DESIGN SYSTEM & COMPOSABLE CSS TOKENS (Shared across index & part1–4)
+       1. DESIGN SYSTEM & COMPOSABLE CSS TOKENS (Shared across index, part1–4 & lab)
        ========================================================================== */
     :root {
       --bg-canvas: #f8fafc;
@@ -30,7 +30,7 @@
       --border-subtle: #e2e8f0;
       --border-strong: #cbd5e1;
 
-      /* Part Accent Tokens (Light) */
+      /* Part & Lab Accent Tokens (Light) */
       --accent-p1: #0d9488;
       --accent-p1-soft: rgba(13, 148, 136, 0.10);
       --accent-p2: #2563eb;
@@ -39,6 +39,8 @@
       --accent-p3-soft: rgba(217, 119, 6, 0.10);
       --accent-p4: #7c3aed;
       --accent-p4-soft: rgba(124, 58, 237, 0.10);
+      --accent-lab: #e11d48;
+      --accent-lab-soft: rgba(225, 29, 72, 0.10);
 
       --accent-danger: #e11d48;
       --accent-danger-soft: rgba(225, 29, 72, 0.10);
@@ -72,7 +74,7 @@
       --border-subtle: #1e293b;
       --border-strong: #334155;
 
-      /* Part Accent Tokens (Dark) */
+      /* Part & Lab Accent Tokens (Dark) */
       --accent-p1: #2dd4bf;
       --accent-p1-soft: rgba(45, 212, 191, 0.14);
       --accent-p2: #60a5fa;
@@ -81,6 +83,8 @@
       --accent-p3-soft: rgba(251, 191, 36, 0.14);
       --accent-p4: #c084fc;
       --accent-p4-soft: rgba(192, 132, 252, 0.14);
+      --accent-lab: #fb7185;
+      --accent-lab-soft: rgba(251, 113, 133, 0.16);
 
       --accent-danger: #fb7185;
       --accent-danger-soft: rgba(251, 113, 133, 0.14);
@@ -123,7 +127,58 @@
     }
 
     /* ==========================================================================
-       2. STICKY TOP NAVIGATION BAR
+       2. STANDARDIZED INLINE SVG ICONS & FLOATING HOVERTEXT TOOLTIP
+       ========================================================================== */
+    .std-icon {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: -1.5px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Floating body-level tooltip so 3D flip cards never clip or mirror hovertext */
+    .ch11-tooltip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 120;
+      max-width: 280px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      box-shadow: var(--shadow-lg);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 130ms ease, transform 130ms ease;
+      white-space: normal;
+    }
+
+    .ch11-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ch11-tooltip-meta {
+      display: inline-block;
+      margin-left: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.72;
+    }
+
+    /* ==========================================================================
+       3. STICKY TOP NAVIGATION BAR
        ========================================================================== */
     .topbar {
       position: sticky;
@@ -138,7 +193,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 20px;
-      gap: 16px;
+      gap: 14px;
     }
 
     .brand {
@@ -205,13 +260,14 @@
       font-weight: 600;
     }
 
-    .nav-pill.lab-trigger {
-      color: var(--accent-p3);
-      background: var(--accent-p3-soft);
-      border-color: color-mix(in srgb, var(--accent-p3) 25%, transparent);
+    .nav-pill.lab-link {
+      color: var(--accent-lab);
+      background: var(--accent-lab-soft);
+      border-color: color-mix(in srgb, var(--accent-lab) 28%, transparent);
+      font-weight: 600;
     }
-    .nav-pill.lab-trigger:hover {
-      background: color-mix(in srgb, var(--accent-p3) 20%, transparent);
+    .nav-pill.lab-link:hover {
+      background: color-mix(in srgb, var(--accent-lab) 20%, transparent);
     }
 
     .dot {
@@ -219,11 +275,13 @@
       height: 7px;
       border-radius: 50%;
       display: inline-block;
+      flex-shrink: 0;
     }
     .dot-p1 { background: var(--accent-p1); }
     .dot-p2 { background: var(--accent-p2); }
     .dot-p3 { background: var(--accent-p3); }
     .dot-p4 { background: var(--accent-p4); }
+    .dot-lab { background: var(--accent-lab); }
 
     .toolbar {
       display: flex;
@@ -269,6 +327,7 @@
       align-items: center;
       gap: 6px;
       transition: all var(--transition-fast);
+      white-space: nowrap;
     }
 
     .icon-btn:hover {
@@ -277,8 +336,17 @@
       background: var(--bg-elevated);
     }
 
+    .icon-btn.quick-lab-btn {
+      color: var(--accent-p3);
+      background: var(--accent-p3-soft);
+      border-color: color-mix(in srgb, var(--accent-p3) 26%, transparent);
+    }
+    .icon-btn.quick-lab-btn:hover {
+      background: color-mix(in srgb, var(--accent-p3) 20%, transparent);
+    }
+
     /* ==========================================================================
-       3. SUB-BAR (VIEW SWITCHER & FOCUS FILTERS)
+       4. SUB-BAR (VIEW SWITCHER & FOCUS FILTERS)
        ========================================================================== */
     .subbar {
       max-width: 1440px;
@@ -350,7 +418,7 @@
     }
 
     /* ==========================================================================
-       4. ATOMIC BILINGUAL FLIP CARD COMPONENT
+       5. ATOMIC BILINGUAL FLIP CARD COMPONENT (CSS Grid for Zero Clipping)
        ========================================================================== */
     .flip-card {
       position: relative;
@@ -362,6 +430,8 @@
     .flip-inner {
       position: relative;
       width: 100%;
+      height: 100%;
+      display: grid;
       transition: transform var(--transition-flip);
       transform-style: preserve-3d;
     }
@@ -371,7 +441,9 @@
     }
 
     .flip-face {
+      grid-area: 1 / 1;
       width: 100%;
+      height: 100%;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       background: var(--bg-surface);
@@ -379,6 +451,9 @@
       border-radius: var(--radius-md);
       padding: 12px 14px;
       box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
     }
 
@@ -388,10 +463,7 @@
     }
 
     .flip-back {
-      position: absolute;
-      inset: 0;
       transform: rotateY(180deg);
-      overflow: hidden;
     }
 
     .card-top-row {
@@ -443,28 +515,91 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-top: 10px;
       padding-top: 8px;
       border-top: 1px dashed var(--border-subtle);
     }
 
-    .card-action-btn {
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      padding: 3px 8px;
-      border-radius: 5px;
-      background: var(--bg-elevated);
+    .card-footer-group {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .card-action-btn {
+      font-size: 11.2px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 3.5px 8px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 4.5px;
       transition: all var(--transition-fast);
+      white-space: nowrap;
     }
 
     .card-action-btn:hover {
       color: var(--text-primary);
       background: var(--border-subtle);
+    }
+
+    /* Standardized Outbound Module Link Chip */
+    .outbound-chip {
+      font-size: 11.2px;
+      font-weight: 600;
+      padding: 3.5px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4.5px;
+      border: 1px solid transparent;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .outbound-chip.mod-p1 {
+      color: var(--accent-p1);
+      background: var(--accent-p1-soft);
+      border-color: color-mix(in srgb, var(--accent-p1) 24%, transparent);
+    }
+    .outbound-chip.mod-p1:hover { background: color-mix(in srgb, var(--accent-p1) 20%, transparent); }
+
+    .outbound-chip.mod-p2 {
+      color: var(--accent-p2);
+      background: var(--accent-p2-soft);
+      border-color: color-mix(in srgb, var(--accent-p2) 24%, transparent);
+    }
+    .outbound-chip.mod-p2:hover { background: color-mix(in srgb, var(--accent-p2) 20%, transparent); }
+
+    .outbound-chip.mod-p3 {
+      color: var(--accent-p3);
+      background: var(--accent-p3-soft);
+      border-color: color-mix(in srgb, var(--accent-p3) 24%, transparent);
+    }
+    .outbound-chip.mod-p3:hover { background: color-mix(in srgb, var(--accent-p3) 20%, transparent); }
+
+    .outbound-chip.mod-p4 {
+      color: var(--accent-p4);
+      background: var(--accent-p4-soft);
+      border-color: color-mix(in srgb, var(--accent-p4) 24%, transparent);
+    }
+    .outbound-chip.mod-p4:hover { background: color-mix(in srgb, var(--accent-p4) 20%, transparent); }
+
+    .outbound-chip.mod-lab {
+      color: var(--accent-lab);
+      background: var(--accent-lab-soft);
+      border-color: color-mix(in srgb, var(--accent-lab) 26%, transparent);
+    }
+    .outbound-chip.mod-lab:hover { background: color-mix(in srgb, var(--accent-lab) 22%, transparent); }
+
+    .outbound-chip.icon-only {
+      padding: 4px 6px;
     }
 
     .sub-pills {
@@ -497,7 +632,7 @@
     .part-4 .sec-tag { background: var(--accent-p4-soft); color: var(--accent-p4); }
 
     /* ==========================================================================
-       5. VIEW CONTAINERS
+       6. VIEW CONTAINERS
        ========================================================================== */
     .main-container {
       max-width: 1440px;
@@ -514,13 +649,13 @@
     }
 
     /* ==========================================================================
-       6. VIEW 1: MASTER MINDMAP CANVAS + DYNAMIC SVG CONNECTORS
+       7. VIEW 1: MASTER MINDMAP CANVAS + DYNAMIC SVG CONNECTORS
        ========================================================================== */
     .mindmap-stage {
       position: relative;
       display: grid;
-      grid-template-columns: 230px 1fr;
-      gap: 44px;
+      grid-template-columns: 235px 1fr;
+      gap: 42px;
       align-items: center;
       padding: 16px 0;
       min-height: 640px;
@@ -546,7 +681,7 @@
 
     .root-card .flip-face {
       border: 1.5px solid var(--text-primary);
-      padding: 18px 16px;
+      padding: 18px 16px 14px;
       box-shadow: var(--shadow-md);
     }
 
@@ -566,8 +701,8 @@
 
     .branch-row {
       display: grid;
-      grid-template-columns: 210px 1fr;
-      gap: 36px;
+      grid-template-columns: 222px 1fr;
+      gap: 34px;
       align-items: center;
       transition: opacity 220ms ease, transform 220ms ease;
     }
@@ -583,7 +718,7 @@
 
     .branch-nodes-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(242px, 1fr));
       gap: 12px;
     }
 
@@ -604,7 +739,7 @@
     }
 
     /* ==========================================================================
-       7. VIEW 2: INTERACTIVE 11.7 CONVERGENCE STRATEGY FLOWCHART
+       8. VIEW 2: INTERACTIVE 11.7 CONVERGENCE STRATEGY FLOWCHART
        ========================================================================== */
     .flow-header {
       display: flex;
@@ -617,6 +752,13 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
+    }
+
+    .flow-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
     .flow-canvas {
@@ -700,7 +842,7 @@
     }
 
     /* ==========================================================================
-       8. VIEW 3: TAYLOR VS. FOURIER PIPELINE + LIVE INTERACTIVE SVG
+       9. VIEW 3: TAYLOR VS. FOURIER PIPELINE + LIVE INTERACTIVE SVG
        ========================================================================== */
     .pipeline-grid {
       display: grid;
@@ -721,6 +863,16 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .pipeline-col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
     }
 
     .pipeline-arrow {
@@ -786,10 +938,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .svg-plot-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* ==========================================================================
-       9. SLIDE-OVER DRILL-DOWN DRAWER
+       10. SLIDE-OVER DRILL-DOWN DRAWER
        ========================================================================== */
     .drawer-backdrop {
       position: fixed;
@@ -843,6 +1003,17 @@
       gap: 14px;
     }
 
+    .drawer-outbound-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
     .drawer-svg-box {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
@@ -851,7 +1022,7 @@
     }
 
     /* ==========================================================================
-       10. COMPOSABLE INTERACTIVE LAB MODAL
+       11. COMPOSABLE QUICK LAB MODAL
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -883,6 +1054,7 @@
       padding: 14px 20px;
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
@@ -950,44 +1122,8 @@
     }
 
     /* ==========================================================================
-       11. TOAST & KEYBOARD SHORTCUT FOOTER
+       12. KEYBOARD SHORTCUT FOOTER
        ========================================================================== */
-    .toast {
-      position: fixed;
-      bottom: 48px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--text-primary);
-      color: var(--bg-surface);
-      padding: 10px 16px;
-      border-radius: var(--radius-pill);
-      font-size: 12.5px;
-      font-weight: 500;
-      box-shadow: var(--shadow-lg);
-      z-index: 90;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 220ms ease;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .toast.show {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .toast-btn {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      padding: 3px 9px;
-      border-radius: var(--radius-pill);
-      font-size: 11.5px;
-      font-weight: 600;
-    }
-
     .shortcut-footer {
       position: fixed;
       bottom: 0;
@@ -1021,7 +1157,7 @@
 <body>
 
   <!-- ========================================================================
-       STICKY TOP NAVIGATION BAR
+       STICKY TOP NAVIGATION BAR (Direct Normal Navigation to All Sibling Pages)
        ======================================================================== -->
   <header class="topbar">
     <div class="brand">
@@ -1031,32 +1167,42 @@
 
     <nav class="module-nav" aria-label="Chapter Modules">
       <a href="index.html" class="nav-pill active" data-i18n="navMaster">Master Map</a>
-      <a href="part1.html" class="nav-pill" data-part-link="1" onclick="handleModuleLink(event, 1, 'part1.html')">
+      <a href="part1.html" id="nav-p1" class="nav-pill" data-nav-part="1" onclick="syncNavState()">
         <span class="dot dot-p1"></span><span data-i18n="navP1">Part 1</span>
       </a>
-      <a href="part2.html" class="nav-pill" data-part-link="2" onclick="handleModuleLink(event, 2, 'part2.html')">
+      <a href="part2.html" id="nav-p2" class="nav-pill" data-nav-part="2" onclick="syncNavState()">
         <span class="dot dot-p2"></span><span data-i18n="navP2">Part 2</span>
       </a>
-      <a href="part3.html" class="nav-pill" data-part-link="3" onclick="handleModuleLink(event, 3, 'part3.html')">
+      <a href="part3.html" id="nav-p3" class="nav-pill" data-nav-part="3" onclick="syncNavState()">
         <span class="dot dot-p3"></span><span data-i18n="navP3">Part 3</span>
       </a>
-      <a href="part4.html" class="nav-pill" data-part-link="4" onclick="handleModuleLink(event, 4, 'part4.html')">
+      <a href="part4.html" id="nav-p4" class="nav-pill" data-nav-part="4" onclick="syncNavState()">
         <span class="dot dot-p4"></span><span data-i18n="navP4">Part 4</span>
       </a>
-      <button class="nav-pill lab-trigger" onclick="openLabModal()">
-        <span>⚡</span><span data-i18n="navLab">Interactive Lab</span>
-      </button>
+      <a href="lab_exercise.html" id="nav-lab" class="nav-pill lab-link" onclick="syncNavState()">
+        <span class="dot dot-lab"></span>
+        <span data-i18n="navLab">Practical Lab</span>
+        <svg class="std-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M9.5 2.5h4v4" /><path d="M13.5 2.5L7 9" /><path d="M12 8.5v4a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4" />
+        </svg>
+      </a>
     </nav>
 
     <div class="toolbar">
+      <button class="icon-btn quick-lab-btn" id="btn-quick-lab" onclick="openLabModal()">
+        <svg class="std-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M6 2.5h4" /><path d="M7 2.5v3.6L3.2 12.2a1 1 0 0 0 .85 1.55h7.9a1 1 0 0 0 .85-1.55L9 6.1V2.5" /><path d="M5 10h6" />
+        </svg>
+        <span data-i18n="quickLab">Quick Lab</span>
+      </button>
       <div class="segmented" role="group" aria-label="Language Switch">
         <button id="btn-lang-en" class="active" onclick="setGlobalLang('en')">EN</button>
         <button id="btn-lang-vn" onclick="setGlobalLang('vn')">VN</button>
       </div>
-      <button class="icon-btn" onclick="flipAllCards()" title="Flip all visible cards (F)">
+      <button class="icon-btn" id="btn-flip-all" onclick="flipAllCards()">
         <span>⇄</span><span data-i18n="flipAll">Flip All</span>
       </button>
-      <button class="icon-btn" id="btn-theme" onclick="toggleTheme()" title="Toggle Light/Dark Mode (T)">
+      <button class="icon-btn" id="btn-theme" onclick="toggleTheme()">
         <span id="theme-icon">☾</span>
       </button>
     </div>
@@ -1109,7 +1255,11 @@
             Click Yes / No at each step to illuminate the active decision path. Click any card to flip EN/VN.
           </div>
         </div>
-        <button class="icon-btn" onclick="resetFlowchart()" data-i18n="flowReset">↺ Reset Path</button>
+        <div class="flow-header-actions" id="flow-header-actions">
+          <a href="part2.html" id="flow-part2-link" class="outbound-chip mod-p2" onclick="syncNavState()"></a>
+          <a href="lab_exercise.html?lab=convergence" id="flow-lab-link" class="outbound-chip mod-lab" onclick="syncNavState()"></a>
+          <button class="icon-btn" onclick="resetFlowchart()" data-i18n="flowReset">↺ Reset Path</button>
+        </div>
       </div>
       <div class="flow-canvas" id="flowchart-container"></div>
     </section>
@@ -1136,16 +1286,22 @@
         <div class="dual-svg-grid">
           <div class="svg-plot-card">
             <div class="svg-plot-title">
-              <span style="color:var(--accent-p3);" data-i18n="taylorPlotTitle">Taylor Polynomial $T_{2N-1}(x)$ of $\sin(x)$ at $a=0$</span>
-              <span class="lang-badge" id="taylor-deg-badge">deg 5</span>
+              <span style="color:var(--accent-p3);" data-i18n="taylorPlotTitle">Taylor Polynomial of sin(x) at a = 0</span>
+              <div class="svg-plot-actions">
+                <span class="lang-badge" id="taylor-deg-badge">deg 5</span>
+                <a href="lab_exercise.html?lab=taylor" id="plot-taylor-lab-link" class="outbound-chip mod-lab" onclick="syncNavState()"></a>
+              </div>
             </div>
             <svg id="svg-taylor-plot" viewBox="0 0 420 210" width="100%" height="auto"></svg>
           </div>
 
           <div class="svg-plot-card">
             <div class="svg-plot-title">
-              <span style="color:var(--accent-p4);" data-i18n="fourierPlotTitle">Fourier Partial Sum $S_N(x)$ of Square Wave</span>
-              <span class="lang-badge" id="fourier-gibbs-badge">Gibbs ~9%</span>
+              <span style="color:var(--accent-p4);" data-i18n="fourierPlotTitle">Fourier Partial Sum of Square Wave</span>
+              <div class="svg-plot-actions">
+                <span class="lang-badge" id="fourier-gibbs-badge">Gibbs ~9%</span>
+                <a href="lab_exercise.html?lab=fourier" id="plot-fourier-lab-link" class="outbound-chip mod-lab" onclick="syncNavState()"></a>
+              </div>
             </div>
             <svg id="svg-fourier-plot" viewBox="0 0 420 210" width="100%" height="auto"></svg>
           </div>
@@ -1171,20 +1327,21 @@
   </aside>
 
   <!-- ========================================================================
-       COMPOSABLE INTERACTIVE LAB MODAL
+       COMPOSABLE QUICK INTERACTIVE LAB MODAL (With Direct Link to Full Lab Studio)
        ======================================================================== -->
   <div class="modal-backdrop" id="lab-modal" onclick="if(event.target===this) closeLabModal()">
     <div class="modal-window">
       <div class="modal-header">
         <div style="display:flex; align-items:center; gap:10px;">
           <span class="brand-badge" style="background:var(--accent-p3); color:#fff;">LAB</span>
-          <strong data-i18n="labModalTitle">Interactive Series Convergence Explorer (Geometric & p-Series)</strong>
+          <strong data-i18n="labModalTitle">Quick Convergence Explorer (Geometric & p-Series)</strong>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <div class="segmented">
             <button id="lab-mode-geo" class="active" onclick="setLabMode('geo')" data-i18n="labGeo">Geometric</button>
             <button id="lab-mode-p" onclick="setLabMode('p')" data-i18n="labP">p-Series</button>
           </div>
+          <a href="lab_exercise.html?lab=geometric" id="modal-full-lab-link" class="outbound-chip mod-lab" onclick="syncNavState()"></a>
           <button class="icon-btn" onclick="closeLabModal()">✕</button>
         </div>
       </div>
@@ -1221,11 +1378,8 @@
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div class="toast" id="toast">
-    <span id="toast-msg"></span>
-    <button class="toast-btn" id="toast-action" style="display:none;"></button>
-  </div>
+  <!-- FLOATING TOOLTIP FOR ALL STANDARDIZED OUTBOUND LINKS -->
+  <div class="ch11-tooltip" id="ch11-tooltip" role="tooltip" aria-hidden="true"></div>
 
   <!-- KEYBOARD SHORTCUT FOOTER -->
   <footer class="shortcut-footer">
@@ -1240,7 +1394,19 @@
        ======================================================================== -->
   <script>
     /* ------------------------------------------------------------------------
-       1. UI STRINGS (BILINGUAL CHROME)
+       1. STANDARDIZED INLINE SVG ICONS (Consistent visual grammar everywhere)
+       ------------------------------------------------------------------------ */
+    // Outbound page / full study module icon (arrow up-right from box)
+    const ICON_MODULE = `<svg class="std-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5L7 9"/><path d="M12 8.5v4a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4"/></svg>`;
+
+    // Interactive Practical Lab icon (clean laboratory flask)
+    const ICON_LAB = `<svg class="std-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5h4"/><path d="M7 2.5v3.6L3.2 12.2a1 1 0 0 0 .85 1.55h7.9a1 1 0 0 0 .85-1.55L9 6.1V2.5"/><path d="M5 10h6"/></svg>`;
+
+    // Local slide-over quick-view drawer icon (sidebar preview, distinct from outbound)
+    const ICON_PREVIEW = `<svg class="std-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.8"/><path d="M9.5 2.5v11"/></svg>`;
+
+    /* ------------------------------------------------------------------------
+       2. UI STRINGS (BILINGUAL CHROME & STANDARDIZED LABELS)
        ------------------------------------------------------------------------ */
     const UI_STRINGS = {
       en: {
@@ -1250,7 +1416,8 @@
         navP2: "Part 2",
         navP3: "Part 3",
         navP4: "Part 4",
-        navLab: "Interactive Lab",
+        navLab: "Practical Lab",
+        quickLab: "Quick Lab",
         flipAll: "Flip All",
         tabMindmap: "Master Mindmap",
         tabFlowchart: "11.7 Strategy Flowchart",
@@ -1258,22 +1425,37 @@
         filterAll: "All Parts",
         collapseNodes: "Collapse Sub-nodes",
         expandNodes: "Expand Sub-nodes",
-        inspect: "Detail ↗",
+        preview: "Quick View",
+        studyPage: "Study Page",
+        openModule: "Open Module",
+        openLab: "Lab",
+        fullLabStudio: "Open Full Lab Studio",
         jumpFlow: "Flowchart →",
         flowTitle: "Section 11.7 — Decision Flowchart for Testing Series",
         flowSub: "Click Yes / No at each step to illuminate the active decision path. Click any card to flip EN/VN.",
         flowReset: "↺ Reset Path",
+        flowPart2Btn: "Part II · 11.7 Guide",
+        flowLabBtn: "Convergence Lab",
         compLabTitle: "Live Visual Comparison: Local Taylor vs. Global Fourier",
         compLabSub: "Drag N to observe local polynomial divergence vs. global periodic convergence & Gibbs overshoot (~9%).",
         taylorPlotTitle: "Taylor Polynomial of sin(x) at a = 0",
         fourierPlotTitle: "Fourier Partial Sum of Square Wave",
-        labModalTitle: "Interactive Series Convergence Explorer (Geometric & p-Series)",
+        labModalTitle: "Quick Convergence Explorer (Geometric & p-Series)",
         labGeo: "Geometric",
         labP: "p-Series",
         kbdLang: "EN / VN",
         kbdFlip: "Flip All",
         kbdTheme: "Theme",
-        kbdEsc: "Close Drawer / Lab"
+        kbdEsc: "Close Drawer / Lab",
+        // Top-nav tooltips
+        tipNavP1: "Open Part I: Foundations (11.1–11.2) — part1.html",
+        tipNavP2: "Open Part II: Convergence Tests (11.3–11.7) — part2.html",
+        tipNavP3: "Open Part III: Power & Taylor Series (11.8–11.11+) — part3.html",
+        tipNavP4: "Open Part IV: Trigonometric & Fourier Series (11.12+) — part4.html",
+        tipNavLab: "Open 5-Module Interactive Practical Exercise Lab — lab_exercise.html",
+        tipQuickLab: "Open compact Geometric & p-Series preview modal here",
+        tipFlipAll: "Flip all visible bilingual cards (Shortcut: F)",
+        tipTheme: "Toggle Light / Dark theme (Shortcut: T)"
       },
       vn: {
         appTitle: "Dãy Số & Chuỗi Số Vô Hạn",
@@ -1283,6 +1465,7 @@
         navP3: "Phần 3",
         navP4: "Phần 4",
         navLab: "Phòng thực hành",
+        quickLab: "Lab nhanh",
         flipAll: "Lật tất cả",
         tabMindmap: "Sơ đồ tư duy",
         tabFlowchart: "Lưu đồ 11.7",
@@ -1290,27 +1473,73 @@
         filterAll: "Tất cả",
         collapseNodes: "Thu gọn nhánh con",
         expandNodes: "Mở rộng nhánh con",
-        inspect: "Chi tiết ↗",
+        preview: "Xem nhanh",
+        studyPage: "Trang học",
+        openModule: "Mở học phần",
+        openLab: "Lab",
+        fullLabStudio: "Mở Phòng thực hành đầy đủ",
         jumpFlow: "Mở lưu đồ →",
         flowTitle: "Mục 11.7 — Lưu đồ chiến lược khảo sát sự hội tụ",
         flowSub: "Nhấn Có / Không tại mỗi bước để chiếu sáng nhánh quyết định. Nhấn thẻ để lật EN/VN.",
         flowReset: "↺ Đặt lại",
+        flowPart2Btn: "Phần II · Mục 11.7",
+        flowLabBtn: "Lab Hội tụ",
         compLabTitle: "So sánh trực quan: Xấp xỉ địa phương Taylor vs. Tuần hoàn Fourier",
         compLabSub: "Kéo thanh trượt N để quan sát sự phân kỳ ngoài lân cận của Taylor và hiện tượng Gibbs (~9%) của Fourier.",
         taylorPlotTitle: "Đa thức Taylor của sin(x) tại a = 0",
         fourierPlotTitle: "Tổng riêng Fourier của Sóng vuông",
-        labModalTitle: "Khám phá sự hội tụ trực quan (Chuỗi hình học & Chuỗi p)",
+        labModalTitle: "Khám phá hội tụ nhanh (Chuỗi hình học & Chuỗi p)",
         labGeo: "Hình học",
         labP: "Chuỗi p",
         kbdLang: "EN / VN",
         kbdFlip: "Lật tất cả",
         kbdTheme: "Sáng / Tối",
-        kbdEsc: "Đóng ngăn / Lab"
+        kbdEsc: "Đóng ngăn / Lab",
+        // Top-nav tooltips
+        tipNavP1: "Mở Phần I: Nền tảng cơ sở (11.1–11.2) — part1.html",
+        tipNavP2: "Mở Phần II: Các tiêu chuẩn hội tụ (11.3–11.7) — part2.html",
+        tipNavP3: "Mở Phần III: Chuỗi lũy thừa & Taylor (11.8–11.11+) — part3.html",
+        tipNavP4: "Mở Phần IV: Chuỗi lượng giác & Fourier (11.12+) — part4.html",
+        tipNavLab: "Mở Phòng thực hành tương tác 5 chuyên đề — lab_exercise.html",
+        tipQuickLab: "Mở nhanh hộp mô phỏng Chuỗi hình học & Chuỗi p ngay tại đây",
+        tipFlipAll: "Lật tất cả các thẻ song ngữ đang hiển thị (Phím tắt: F)",
+        tipTheme: "Chuyển chế độ Sáng / Tối (Phím tắt: T)"
       }
     };
 
     /* ------------------------------------------------------------------------
-       2. STRUCTURED KNOWLEDGE DATA (CHAPTER 11 + SUPPLEMENTS)
+       3. LAB METADATA FOR STANDARDIZED DEEP LINKS TO lab_exercise.html
+       ------------------------------------------------------------------------ */
+    const LAB_TARGETS = {
+      geometric: {
+        param: "geometric",
+        en: "Lab 01 · Geometric Series & Bouncing Ball",
+        vn: "Lab 01 · Chuỗi hình học & Bóng nảy"
+      },
+      convergence: {
+        param: "convergence",
+        en: "Lab 02 · Integral & Alternating Error Bounds",
+        vn: "Lab 02 · Tích phân & Sai số chuỗi đan dấu"
+      },
+      taylor: {
+        param: "taylor",
+        en: "Lab 03 · Taylor Osculation & Remainder",
+        vn: "Lab 03 · Đa thức Taylor & Phần dư"
+      },
+      fourier: {
+        param: "fourier",
+        en: "Lab 04 · Fourier Wave & Gibbs Microscope",
+        vn: "Lab 04 · Sóng Fourier & Kính hiển vi Gibbs"
+      },
+      playground: {
+        param: "playground",
+        en: "Lab 05 · Custom Formula & Logistic Chaos",
+        vn: "Lab 05 · Công thức tùy chỉnh & Hỗn loạn Logistic"
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       4. STRUCTURED KNOWLEDGE DATA (CHAPTER 11 + DIRECT MODULE/LAB LINKS)
        ------------------------------------------------------------------------ */
     const ROOT_NODE = {
       id: "root",
@@ -1329,12 +1558,16 @@
     const PARTS_DATA = [
       {
         part: 1,
+        file: "part1.html",
+        labKey: "geometric",
         colorVar: "--accent-p1",
         en: { tag: "PART 1", title: "Foundations", summary: "11.1 – 11.2 • Limits of sequences & partial sums." },
         vn: { tag: "PHẦN 1", title: "Nền tảng cơ sở", summary: "11.1 – 11.2 • Giới hạn dãy số & tổng riêng chuỗi số." },
         nodes: [
           {
             id: "s11_1",
+            secParam: "11.1",
+            labKey: "playground",
             en: {
               tag: "11.1",
               title: "Sequences",
@@ -1365,6 +1598,8 @@
           },
           {
             id: "s11_2",
+            secParam: "11.2",
+            labKey: "geometric",
             en: {
               tag: "11.2",
               title: "Infinite Series",
@@ -1399,12 +1634,16 @@
       },
       {
         part: 2,
+        file: "part2.html",
+        labKey: "convergence",
         colorVar: "--accent-p2",
         en: { tag: "PART 2", title: "Convergence Tests", summary: "11.3 – 11.7 • Positive, alternating & general series." },
         vn: { tag: "PHẦN 2", title: "Các tiêu chuẩn hội tụ", summary: "11.3 – 11.7 • Chuỗi dương, đan dấu & tổng quát." },
         nodes: [
           {
             id: "s11_3",
+            secParam: "11.3",
+            labKey: "convergence",
             en: { tag: "11.3", title: "Integral Test & p-Series", summary: "$\\sum \\frac{1}{n^p}$ conv. iff $p > 1$. Remainder: $\\int_{n+1}^\\infty f \\le R_n \\le \\int_n^\\infty f$." },
             vn: { tag: "11.3", title: "Tiêu chuẩn tích phân & Chuỗi p", summary: "$\\sum \\frac{1}{n^p}$ hội tụ khi và chỉ khi $p > 1$. Phần dư: $\\int_{n+1}^\\infty f \\le R_n \\le \\int_n^\\infty f$." },
             drawer: {
@@ -1423,6 +1662,7 @@
           },
           {
             id: "s11_4",
+            secParam: "11.4",
             en: { tag: "11.4", title: "Comparison Tests", summary: "Direct ($0 \\le a_n \\le b_n$) & Limit Comparison ($\\lim \\frac{a_n}{b_n} = c > 0$)." },
             vn: { tag: "11.4", title: "Các tiêu chuẩn so sánh", summary: "So sánh trực tiếp ($0 \\le a_n \\le b_n$) & So sánh giới hạn ($\\lim \\frac{a_n}{b_n} = c > 0$)." },
             drawer: {
@@ -1437,6 +1677,8 @@
           },
           {
             id: "s11_5",
+            secParam: "11.5",
+            labKey: "convergence",
             en: { tag: "11.5", title: "Alternating Series", summary: "Leibniz Test: $b_{n+1} \\le b_n$ & $b_n \\to 0$. Error bound: $|R_n| \\le b_{n+1}$." },
             vn: { tag: "11.5", title: "Chuỗi đan dấu", summary: "Tiêu chuẩn Leibniz: $b_{n+1} \\le b_n$ & $b_n \\to 0$. Sai số: $|R_n| \\le b_{n+1}$." },
             drawer: {
@@ -1451,6 +1693,7 @@
           },
           {
             id: "s11_6",
+            secParam: "11.6",
             en: { tag: "11.6", title: "Ratio & Root Tests", summary: "Absolute vs. Conditional conv., D'Alembert, Cauchy, Riemann Rearrangement." },
             vn: { tag: "11.6", title: "Tiêu chuẩn tỉ số & Căn thức", summary: "Hội tụ tuyệt đối / có điều kiện, D'Alembert, Cauchy, Định lý Riemann." },
             drawer: {
@@ -1465,6 +1708,7 @@
           },
           {
             id: "s11_7",
+            secParam: "11.7",
             jumpFlow: true,
             en: { tag: "11.7", title: "Testing Strategy", summary: "Decision tree synthesis for choosing the fastest valid convergence test." },
             vn: { tag: "11.7", title: "Chiến lược khảo sát", summary: "Lưu đồ quyết định chọn tiêu chuẩn hội tụ tối ưu theo dạng chuỗi." },
@@ -1482,12 +1726,15 @@
       },
       {
         part: 3,
+        file: "part3.html",
+        labKey: "taylor",
         colorVar: "--accent-p3",
         en: { tag: "PART 3", title: "Power & Taylor Series", summary: "11.8 – 11.11+ • Local polynomial expansions & remainders." },
         vn: { tag: "PHẦN 3", title: "Chuỗi lũy thừa & Taylor", summary: "11.8 – 11.11+ • Khai triển đa thức địa phương & phần dư." },
         nodes: [
           {
             id: "s11_8",
+            secParam: "11.8",
             en: { tag: "11.8", title: "Power Series", summary: "$\\sum c_n(x-a)^n$, Radius $R$, Interval $I$, endpoint tests, Bessel $J_0$." },
             vn: { tag: "11.8", title: "Chuỗi lũy thừa", summary: "$\\sum c_n(x-a)^n$, Bán kính $R$, Miền hội tụ $I$, xét đầu mút, Bessel $J_0$." },
             drawer: {
@@ -1502,6 +1749,7 @@
           },
           {
             id: "s11_9",
+            secParam: "11.9",
             en: { tag: "11.9", title: "Function Representations", summary: "From $\\frac{1}{1-x} = \\sum x^n$: term-by-term $d/dx$ & $\\int$ for $\\ln(1+x), \\arctan x$." },
             vn: { tag: "11.9", title: "Biểu diễn hàm số", summary: "Từ $\\frac{1}{1-x} = \\sum x^n$: đạo hàm & tích phân từng số hạng cho $\\ln(1+x), \\arctan x$." },
             drawer: {
@@ -1516,6 +1764,8 @@
           },
           {
             id: "s11_10",
+            secParam: "11.10",
+            labKey: "taylor",
             en: { tag: "11.10", title: "Taylor & Maclaurin Series", summary: "$c_n = \\frac{f^{(n)}(a)}{n!}$, Taylor's Inequality, Binomial, $e^x, \\sin x, \\cos x$." },
             vn: { tag: "11.10", title: "Chuỗi Taylor & Maclaurin", summary: "$c_n = \\frac{f^{(n)}(a)}{n!}$, Bất đẳng thức Taylor, Nhị thức, $e^x, \\sin x, \\cos x$." },
             drawer: {
@@ -1530,6 +1780,8 @@
           },
           {
             id: "s11_11",
+            secParam: "11.11",
+            labKey: "taylor",
             en: { tag: "11.11", title: "Applications of Taylor Polynomials", summary: "$T_n(x)$ error bounds, Special Relativity ($K \\approx \\frac{1}{2}mv^2$), Optics." },
             vn: { tag: "11.11", title: "Ứng dụng đa thức Taylor", summary: "Đánh giá sai số $T_n(x)$, Thuyết tương đối ($K \\approx \\frac{1}{2}mv^2$), Quang học." },
             drawer: {
@@ -1544,6 +1796,8 @@
           },
           {
             id: "s11_rem",
+            secParam: "11.10+",
+            labKey: "taylor",
             en: { tag: "11.10+ SUPP", title: "Remainder Term Formulas", summary: "Exact $R_n(x)$: Lagrange, Integral & Cauchy forms." },
             vn: { tag: "11.10+ BỔ SUNG", title: "Các công thức phần dư", summary: "Biểu diễn chính xác $R_n(x)$: Dạng Lagrange, Tích phân & Cauchy." },
             drawer: {
@@ -1560,12 +1814,16 @@
       },
       {
         part: 4,
+        file: "part4.html",
+        labKey: "fourier",
         colorVar: "--accent-p4",
         en: { tag: "PART 4", title: "Trigonometric Series", summary: "11.12+ • Periodic Fourier expansions & convergence." },
         vn: { tag: "PHẦN 4", title: "Chuỗi lượng giác", summary: "11.12+ • Khai triển tuần hoàn Fourier & hội tụ." },
         nodes: [
           {
             id: "s11_12",
+            secParam: "found",
+            labKey: "fourier",
             en: { tag: "11.12+ SUPP", title: "Fourier Series", summary: "Periodic $2L$: $\\frac{a_0}{2} + \\sum [a_n \\cos(\\frac{n\\pi x}{L}) + b_n \\sin(\\frac{n\\pi x}{L})]$." },
             vn: { tag: "11.12+ BỔ SUNG", title: "Chuỗi Fourier", summary: "Tuần hoàn $2L$: $\\frac{a_0}{2} + \\sum [a_n \\cos(\\frac{n\\pi x}{L}) + b_n \\sin(\\frac{n\\pi x}{L})]$." },
             drawer: {
@@ -1580,6 +1838,8 @@
           },
           {
             id: "s11_orth",
+            secParam: "thm",
+            labKey: "fourier",
             en: { tag: "ORTHOGONALITY", title: "Orthogonality Relations", summary: "$\\int_{-L}^L \\cos(\\frac{m\\pi x}{L})\\cos(\\frac{n\\pi x}{L})\\,dx = L\\delta_{mn}$, $\\int \\cos\\sin = 0$." },
             vn: { tag: "TRỰC GIAO", title: "Các hệ thức trực giao", summary: "$\\int_{-L}^L \\cos(\\frac{m\\pi x}{L})\\cos(\\frac{n\\pi x}{L})\\,dx = L\\delta_{mn}$, $\\int \\cos\\sin = 0$." },
             drawer: {
@@ -1594,6 +1854,8 @@
           },
           {
             id: "s11_ef",
+            secParam: "found",
+            labKey: "fourier",
             en: { tag: "SYMMETRY", title: "Euler-Fourier & Half-Range", summary: "Even $f \\implies b_n=0$ (Cosine); Odd $f \\implies a_n=0$ (Sine)." },
             vn: { tag: "ĐỐI XỨNG", title: "Hệ số Euler-Fourier & Nửa khoảng", summary: "Hàm chẵn $\\implies b_n=0$ (Chuỗi cos); Hàm lẻ $\\implies a_n=0$ (Chuỗi sin)." },
             drawer: {
@@ -1608,6 +1870,8 @@
           },
           {
             id: "s11_dir",
+            secParam: "waves",
+            labKey: "fourier",
             en: { tag: "CONVERGENCE", title: "Dirichlet & Gibbs Phenomenon", summary: "Converges to $\\frac{1}{2}[f(x^+)+f(x^-)]$; $\\approx 9\\%$ overshoot at jumps; Parseval." },
             vn: { tag: "HỘI TỤ", title: "Điều kiện Dirichlet & Hiện tượng Gibbs", summary: "Hội tụ về $\\frac{1}{2}[f(x^+)+f(x^-)]$; vọt lố $\\approx 9\\%$ tại bước nhảy; Parseval." },
             drawer: {
@@ -1625,12 +1889,13 @@
     ];
 
     /* ------------------------------------------------------------------------
-       3. FLOWCHART DATA (SECTION 11.7)
+       5. FLOWCHART DATA (SECTION 11.7 + DIRECT MODULE & LAB LINKS)
        ------------------------------------------------------------------------ */
     const FLOW_STEPS = [
       {
         id: "f1",
         divergeOnNo: true,
+        targetPart: 1, targetFile: "part1.html", targetSec: "11.2",
         q: { en: { tag: "STEP 1", title: "Does $\\lim_{n\\to\\infty} a_n = 0$?", summary: "First-pass screening test for every series $\\sum a_n$." },
              vn: { tag: "BƯỚC 1", title: "$\\lim_{n\\to\\infty} a_n = 0$ đúng không?", summary: "Bước sàng lọc đầu tiên cho mọi chuỗi $\\sum a_n$." } },
         out: { en: { tag: "NO → DIVERGES", title: "Test for Divergence (11.2)", summary: "If $\\lim a_n \\ne 0$ or does not exist, $\\sum a_n$ immediately diverges." },
@@ -1638,6 +1903,7 @@
       },
       {
         id: "f2",
+        targetPart: 1, targetFile: "part1.html", targetSec: "11.2", labKey: "geometric",
         q: { en: { tag: "STEP 2", title: "Recognize a Special Form?", summary: "Geometric ($ar^n$), $p$-Series ($1/n^p$), or Telescoping?" },
              vn: { tag: "BƯỚC 2", title: "Nhận diện dạng đặc biệt?", summary: "Chuỗi hình học ($ar^n$), Chuỗi $p$ ($1/n^p$), hay Khử liên tiếp?" } },
         out: { en: { tag: "YES → DIRECT", title: "Exact Convergence Rule", summary: "Geometric: $|r|<1$; $p$-Series: $p>1$; Telescoping: compute $\\lim s_n$." },
@@ -1645,6 +1911,7 @@
       },
       {
         id: "f3",
+        targetPart: 2, targetFile: "part2.html", targetSec: "11.5", labKey: "convergence",
         q: { en: { tag: "STEP 3", title: "Contains $(-1)^n$ or $(-1)^{n-1}$?", summary: "Signs alternate strictly between positive and negative." },
              vn: { tag: "BƯỚC 3", title: "Có chứa $(-1)^n$ hay $(-1)^{n-1}$?", summary: "Các số hạng đan dấu dương/âm liên tiếp." } },
         out: { en: { tag: "YES → 11.5", title: "Alternating Series Test", summary: "Check $b_{n+1} \\le b_n$ and $\\lim b_n = 0$. Error $|R_n| \\le b_{n+1}$." },
@@ -1652,6 +1919,7 @@
       },
       {
         id: "f4",
+        targetPart: 2, targetFile: "part2.html", targetSec: "11.6",
         q: { en: { tag: "STEP 4", title: "Factorials ($n!$) or $n$-th Powers?", summary: "Products, exponentials $c^n$, or expressions of form $(b_n)^n$." },
              vn: { tag: "BƯỚC 4", title: "Có giai thừa ($n!$) hay lũy thừa bậc $n$?", summary: "Tích số, hàm mũ $c^n$, hoặc dạng $(b_n)^n$." } },
         out: { en: { tag: "YES → 11.6", title: "Ratio Test or Root Test", summary: "Compute $L = \\lim |a_{n+1}/a_n|$ or $\\lim \\sqrt[n]{|a_n|}$. Conv. if $L<1$." },
@@ -1659,6 +1927,7 @@
       },
       {
         id: "f5",
+        targetPart: 2, targetFile: "part2.html", targetSec: "11.4",
         q: { en: { tag: "STEP 5", title: "Rational / Algebraic in $n$?", summary: "Polynomials or roots of polynomials in $n$." },
              vn: { tag: "BƯỚC 5", title: "Biểu thức hữu tỉ / đại số theo $n$?", summary: "Đa thức hoặc căn thức của đa thức theo $n$." } },
         out: { en: { tag: "YES → 11.4", title: "Direct / Limit Comparison", summary: "Compare with dominant-term $p$-series $\\sum 1/n^p$ or geometric series." },
@@ -1666,6 +1935,7 @@
       },
       {
         id: "f6",
+        targetPart: 2, targetFile: "part2.html", targetSec: "11.3", labKey: "convergence",
         q: { en: { tag: "STEP 6", title: "Is $f(x)$ Easily Integrable?", summary: "Positive, continuous, decreasing $f(x)$ with $f(n)=a_n$." },
              vn: { tag: "BƯỚC 6", title: "$f(x)$ dễ lấy tích phân?", summary: "Hàm $f(x)$ dương, liên tục, giảm với $f(n)=a_n$." } },
         out: { en: { tag: "YES → 11.3", title: "Integral Test", summary: "Evaluate $\\int_1^\\infty f(x)\\,dx$. Same convergence as $\\sum a_n$." },
@@ -1674,7 +1944,7 @@
     ];
 
     /* ------------------------------------------------------------------------
-       4. PIPELINE DATA (TAYLOR VS. FOURIER)
+       6. PIPELINE DATA (TAYLOR VS. FOURIER)
        ------------------------------------------------------------------------ */
     const PIPELINE_DATA = {
       taylor: [
@@ -1696,20 +1966,118 @@
     };
 
     /* ------------------------------------------------------------------------
-       5. GLOBAL STATE & PERSISTENCE
+       7. GLOBAL STATE & URL/STORAGE SYNC HELPERS
        ------------------------------------------------------------------------ */
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialLang = (urlParams.get('lang') === 'en' || urlParams.get('lang') === 'vn')
+      ? urlParams.get('lang')
+      : (localStorage.getItem('ch11_lang') || 'en');
+
     let state = {
       theme: localStorage.getItem('ch11_theme') || 'light',
-      lang: localStorage.getItem('ch11_lang') || 'en',
+      lang: initialLang,
       view: 'mindmap',
       filter: 'all',
       collapsed: false,
       flowChoices: {},
-      labMode: 'geo'
+      labMode: 'geo',
+      drawerNodeId: null
     };
 
+    /**
+     * Build a clean language-aware URL for sibling module pages (part1–part4)
+     * and the interactive practical lab (lab_exercise.html).
+     * Target pages also read localStorage.ch11_lang, which syncNavState() updates on click.
+     */
+    function buildModuleHref(file, lang, secParam = '') {
+      const qs = new URLSearchParams();
+      qs.set('lang', lang);
+      if (secParam) qs.set('sec', secParam);
+      return `${file}?${qs.toString()}${secParam ? '#' + encodeURIComponent(secParam) : ''}`;
+    }
+
+    function buildLabHref(labKey, lang) {
+      const qs = new URLSearchParams();
+      if (labKey && LAB_TARGETS[labKey]) qs.set('lab', LAB_TARGETS[labKey].param);
+      qs.set('lang', lang);
+      return `lab_exercise.html?${qs.toString()}`;
+    }
+
+    /**
+     * Sync language & theme to localStorage right before normal browser navigation.
+     * Does NOT preventDefault(), so standard click, Ctrl/Cmd+Click, and middle-click work naturally.
+     */
+    function syncNavState(explicitLang = null, event = null) {
+      if (event) event.stopPropagation();
+      const targetLang = explicitLang || state.lang;
+      localStorage.setItem('ch11_lang', targetLang);
+      localStorage.setItem('ch11_theme', state.theme);
+    }
+
+    function escAttr(str) {
+      return String(str).replace(/"/g, '&quot;');
+    }
+
     /* ------------------------------------------------------------------------
-       6. ATOMIC FLIP CARD BUILDER
+       8. SMART FLOATING HOVERTEXT TOOLTIP CONTROLLER
+       ------------------------------------------------------------------------ */
+    (function initTooltipEngine() {
+      let tipEl = null;
+
+      function getTipEl() {
+        if (!tipEl) tipEl = document.getElementById('ch11-tooltip');
+        return tipEl;
+      }
+
+      function showTooltip(target) {
+        const text = target.getAttribute('data-tip');
+        if (!text) return;
+        const el = getTipEl();
+        const langTag = target.getAttribute('data-tip-lang');
+        el.innerHTML = langTag
+          ? `${text}<span class="ch11-tooltip-meta">[${langTag.toUpperCase()}]</span>`
+          : text;
+        el.classList.add('visible');
+        el.setAttribute('aria-hidden', 'false');
+
+        const rect = target.getBoundingClientRect();
+        const tipRect = el.getBoundingClientRect();
+        let left = rect.left + (rect.width - tipRect.width) / 2;
+        left = Math.max(10, Math.min(window.innerWidth - tipRect.width - 10, left));
+        let top = rect.top - tipRect.height - 8;
+        if (top < 8) top = rect.bottom + 8;
+
+        el.style.left = `${left.toFixed(1)}px`;
+        el.style.top = `${top.toFixed(1)}px`;
+      }
+
+      function hideTooltip() {
+        const el = getTipEl();
+        if (!el) return;
+        el.classList.remove('visible');
+        el.setAttribute('aria-hidden', 'true');
+      }
+
+      document.addEventListener('mouseover', e => {
+        const target = e.target.closest('[data-tip]');
+        if (target) showTooltip(target);
+      });
+      document.addEventListener('mouseout', e => {
+        const target = e.target.closest('[data-tip]');
+        if (target && !target.contains(e.relatedTarget)) hideTooltip();
+      });
+      document.addEventListener('focusin', e => {
+        const target = e.target.closest('[data-tip]');
+        if (target) showTooltip(target);
+      });
+      document.addEventListener('focusout', e => {
+        if (e.target.closest('[data-tip]')) hideTooltip();
+      });
+      window.addEventListener('scroll', hideTooltip, true);
+    })();
+
+    /* ------------------------------------------------------------------------
+       9. ATOMIC FLIP CARD BUILDER
        ------------------------------------------------------------------------ */
     function createFlipCardHTML({ id, partClass = '', en, vn, extraFooterEN = '', extraFooterVN = '', extraClass = '' }) {
       const isFlipped = state.lang === 'vn';
@@ -1721,24 +2089,28 @@
           <div class="flip-inner">
             <!-- EN FACE -->
             <div class="flip-face flip-front">
-              <div class="card-top-row">
-                <span class="sec-tag">${en.tag}</span>
-                <span class="lang-badge">EN ⇄</span>
+              <div>
+                <div class="card-top-row">
+                  <span class="sec-tag">${en.tag}</span>
+                  <span class="lang-badge">EN ⇄</span>
+                </div>
+                <div class="card-title">${en.title}</div>
+                <div class="card-summary">${en.summary}</div>
+                ${pillsEN}
               </div>
-              <div class="card-title">${en.title}</div>
-              <div class="card-summary">${en.summary}</div>
-              ${pillsEN}
               ${extraFooterEN ? `<div class="card-footer">${extraFooterEN}</div>` : ''}
             </div>
             <!-- VN FACE -->
             <div class="flip-face flip-back">
-              <div class="card-top-row">
-                <span class="sec-tag">${vn.tag}</span>
-                <span class="lang-badge">VN ⇄</span>
+              <div>
+                <div class="card-top-row">
+                  <span class="sec-tag">${vn.tag}</span>
+                  <span class="lang-badge">VN ⇄</span>
+                </div>
+                <div class="card-title">${vn.title}</div>
+                <div class="card-summary">${vn.summary}</div>
+                ${pillsVN}
               </div>
-              <div class="card-title">${vn.title}</div>
-              <div class="card-summary">${vn.summary}</div>
-              ${pillsVN}
               ${extraFooterVN ? `<div class="card-footer">${extraFooterVN}</div>` : ''}
             </div>
           </div>
@@ -1758,29 +2130,143 @@
     }
 
     /* ------------------------------------------------------------------------
-       7. RENDER VIEW 1: MASTER MINDMAP + DYNAMIC SVG CONNECTORS
+       10. RENDER VIEW 1: MASTER MINDMAP + OUTBOUND MODULE/LAB LINKS + SVG LINES
        ------------------------------------------------------------------------ */
     function renderMindmap() {
       const rootCol = document.getElementById('root-column');
       const branchesCol = document.getElementById('branches-column');
 
+      // Root Hub includes a direct gateway link to the 5-lab Practical Studio
+      const rootFooterEN = `
+        <a href="${buildLabHref('playground', 'en')}"
+           class="outbound-chip mod-lab"
+           onclick="syncNavState('en', event)"
+           data-tip="${escAttr('Launch Full 5-Module Interactive Practical Lab — lab_exercise.html')}"
+           data-tip-lang="en">
+          ${ICON_LAB}<span>Practical Lab Studio</span>${ICON_MODULE}
+        </a>
+      `;
+      const rootFooterVN = `
+        <a href="${buildLabHref('playground', 'vn')}"
+           class="outbound-chip mod-lab"
+           onclick="syncNavState('vn', event)"
+           data-tip="${escAttr('Mở Phòng thực hành tương tác 5 chuyên đề — lab_exercise.html')}"
+           data-tip-lang="vn">
+          ${ICON_LAB}<span>Phòng thực hành</span>${ICON_MODULE}
+        </a>
+      `;
+
       rootCol.innerHTML = createFlipCardHTML({
         id: 'node-root',
         extraClass: 'root-card',
         en: ROOT_NODE.en,
-        vn: ROOT_NODE.vn
+        vn: ROOT_NODE.vn,
+        extraFooterEN: rootFooterEN,
+        extraFooterVN: rootFooterVN
       });
 
       branchesCol.innerHTML = PARTS_DATA.map(p => {
+        const modCls = `mod-p${p.part}`;
+        const partLab = LAB_TARGETS[p.labKey];
+
+        // Part Header Card Outbound Links (Full Part Page + Matching Practical Lab)
+        const headFooterEN = `
+          <a href="${buildModuleHref(p.file, 'en')}"
+             class="outbound-chip ${modCls}"
+             onclick="syncNavState('en', event)"
+             data-tip="${escAttr(`Open ${p.en.tag}: ${p.en.title} (${p.file})`)}"
+             data-tip-lang="en">
+            <span>Open Part ${p.part}</span>${ICON_MODULE}
+          </a>
+          <a href="${buildLabHref(p.labKey, 'en')}"
+             class="outbound-chip mod-lab icon-only"
+             onclick="syncNavState('en', event)"
+             aria-label="${escAttr(`Open ${partLab.en}`)}"
+             data-tip="${escAttr(`Launch ${partLab.en} (lab_exercise.html)`)}"
+             data-tip-lang="en">
+            ${ICON_LAB}
+          </a>
+        `;
+        const headFooterVN = `
+          <a href="${buildModuleHref(p.file, 'vn')}"
+             class="outbound-chip ${modCls}"
+             onclick="syncNavState('vn', event)"
+             data-tip="${escAttr(`Mở ${p.vn.tag}: ${p.vn.title} (${p.file})`)}"
+             data-tip-lang="vn">
+            <span>Mở Phần ${p.part}</span>${ICON_MODULE}
+          </a>
+          <a href="${buildLabHref(p.labKey, 'vn')}"
+             class="outbound-chip mod-lab icon-only"
+             onclick="syncNavState('vn', event)"
+             aria-label="${escAttr(`Mở ${partLab.vn}`)}"
+             data-tip="${escAttr(`Mở ${partLab.vn} (lab_exercise.html)`)}"
+             data-tip-lang="vn">
+            ${ICON_LAB}
+          </a>
+        `;
+
+        // Section Sub-nodes: Local Quick View + Standardized Outbound Study Link (+ Lab Link if mapped)
         const nodesHTML = p.nodes.map(n => {
+          const nLab = n.labKey ? LAB_TARGETS[n.labKey] : null;
+
           const footerEN = `
-            <button class="card-action-btn" onclick="event.stopPropagation(); openDrawer('${n.id}')">Detail ↗</button>
-            ${n.jumpFlow ? `<button class="card-action-btn" onclick="event.stopPropagation(); switchView('flowchart')">Flowchart →</button>` : ''}
+            <div class="card-footer-group">
+              <button class="card-action-btn"
+                      onclick="event.stopPropagation(); openDrawer('${n.id}')"
+                      data-tip="${escAttr(`Quick summary & diagram for ${n.en.tag} ${n.en.title}`)}">
+                ${ICON_PREVIEW}<span>${UI_STRINGS.en.preview}</span>
+              </button>
+              ${n.jumpFlow ? `<button class="card-action-btn" onclick="event.stopPropagation(); switchView('flowchart')" data-tip="Switch to Interactive 11.7 Strategy Flowchart">${UI_STRINGS.en.jumpFlow}</button>` : ''}
+            </div>
+            <div class="card-footer-group">
+              ${nLab ? `
+                <a href="${buildLabHref(n.labKey, 'en')}"
+                   class="outbound-chip mod-lab icon-only"
+                   onclick="syncNavState('en', event)"
+                   aria-label="${escAttr(`Open ${nLab.en}`)}"
+                   data-tip="${escAttr(`Launch ${nLab.en}`)}"
+                   data-tip-lang="en">
+                  ${ICON_LAB}
+                </a>` : ''}
+              <a href="${buildModuleHref(p.file, 'en', n.secParam)}"
+                 class="outbound-chip ${modCls}"
+                 onclick="syncNavState('en', event)"
+                 data-tip="${escAttr(`Go to ${n.en.tag} ${n.en.title} in Part ${p.part} (${p.file})`)}"
+                 data-tip-lang="en">
+                <span>${UI_STRINGS.en.studyPage}</span>${ICON_MODULE}
+              </a>
+            </div>
           `;
+
           const footerVN = `
-            <button class="card-action-btn" onclick="event.stopPropagation(); openDrawer('${n.id}')">Chi tiết ↗</button>
-            ${n.jumpFlow ? `<button class="card-action-btn" onclick="event.stopPropagation(); switchView('flowchart')">Lưu đồ →</button>` : ''}
+            <div class="card-footer-group">
+              <button class="card-action-btn"
+                      onclick="event.stopPropagation(); openDrawer('${n.id}')"
+                      data-tip="${escAttr(`Xem nhanh tóm tắt & hình minh họa mục ${n.vn.tag} ${n.vn.title}`)}">
+                ${ICON_PREVIEW}<span>${UI_STRINGS.vn.preview}</span>
+              </button>
+              ${n.jumpFlow ? `<button class="card-action-btn" onclick="event.stopPropagation(); switchView('flowchart')" data-tip="Chuyển sang Lưu đồ chiến lược 11.7">${UI_STRINGS.vn.jumpFlow}</button>` : ''}
+            </div>
+            <div class="card-footer-group">
+              ${nLab ? `
+                <a href="${buildLabHref(n.labKey, 'vn')}"
+                   class="outbound-chip mod-lab icon-only"
+                   onclick="syncNavState('vn', event)"
+                   aria-label="${escAttr(`Mở ${nLab.vn}`)}"
+                   data-tip="${escAttr(`Mở ${nLab.vn}`)}"
+                   data-tip-lang="vn">
+                  ${ICON_LAB}
+                </a>` : ''}
+              <a href="${buildModuleHref(p.file, 'vn', n.secParam)}"
+                 class="outbound-chip ${modCls}"
+                 onclick="syncNavState('vn', event)"
+                 data-tip="${escAttr(`Đi tới mục ${n.vn.tag} ${n.vn.title} trong Phần ${p.part} (${p.file})`)}"
+                 data-tip-lang="vn">
+                <span>${UI_STRINGS.vn.studyPage}</span>${ICON_MODULE}
+              </a>
+            </div>
           `;
+
           return createFlipCardHTML({
             id: `node-${n.id}`,
             partClass: `part-${p.part}`,
@@ -1799,7 +2285,9 @@
                 partClass: `part-${p.part}`,
                 extraClass: 'branch-header-card',
                 en: p.en,
-                vn: p.vn
+                vn: p.vn,
+                extraFooterEN: headFooterEN,
+                extraFooterVN: headFooterVN
               })}
             </div>
             <div class="branch-nodes-grid ${state.collapsed ? 'collapsed' : ''}" id="branch-grid-${p.part}">
@@ -1847,7 +2335,7 @@
         const cx1 = rx + (hx1 - rx) * 0.55;
         paths += `<path d="M ${rx} ${ry} C ${cx1} ${ry}, ${cx1} ${hy}, ${hx1} ${hy}" fill="none" stroke="${color}" stroke-width="2" stroke-opacity="${opacity}" />`;
 
-        // Curves from Part Header -> Section Cards
+        // Curves from Part Header -> First Column of Section Cards
         if (!state.collapsed) {
           p.nodes.forEach(n => {
             const nEl = document.getElementById(`node-${n.id}`);
@@ -1855,7 +2343,6 @@
             const nRect = nEl.getBoundingClientRect();
             const nx = nRect.left - stageRect.left;
             const ny = nRect.top + nRect.height / 2 - stageRect.top;
-            // Only draw direct Bezier to first column of cards to keep visual clean
             if (nx - hx2 < 60) {
               const cx2 = hx2 + (nx - hx2) * 0.5;
               paths += `<path d="M ${hx2} ${hy} C ${cx2} ${hy}, ${cx2} ${ny}, ${nx} ${ny}" fill="none" stroke="${color}" stroke-width="1.5" stroke-opacity="${opacity * 0.85}" />`;
@@ -1890,7 +2377,7 @@
     }
 
     /* ------------------------------------------------------------------------
-       8. RENDER VIEW 2: INTERACTIVE 11.7 STRATEGY FLOWCHART
+       11. RENDER VIEW 2: INTERACTIVE 11.7 STRATEGY FLOWCHART (WITH OUTBOUND LINKS)
        ------------------------------------------------------------------------ */
     function renderFlowchart() {
       const container = document.getElementById('flowchart-container');
@@ -1898,6 +2385,44 @@
         const choice = state.flowChoices[step.id];
         const yesLabel = state.lang === 'en' ? 'Yes' : 'Có';
         const noLabel = state.lang === 'en' ? 'No' : 'Không';
+        const modCls = `mod-p${step.targetPart}`;
+        const labInfo = step.labKey ? LAB_TARGETS[step.labKey] : null;
+
+        const outFooterEN = `
+          <a href="${buildModuleHref(step.targetFile, 'en', step.targetSec)}"
+             class="outbound-chip ${modCls}"
+             onclick="syncNavState('en', event)"
+             data-tip="${escAttr(`Study Section ${step.targetSec} in Part ${step.targetPart} (${step.targetFile})`)}"
+             data-tip-lang="en">
+            <span>Part ${step.targetPart} · ${step.targetSec}</span>${ICON_MODULE}
+          </a>
+          ${labInfo ? `
+            <a href="${buildLabHref(step.labKey, 'en')}"
+               class="outbound-chip mod-lab"
+               onclick="syncNavState('en', event)"
+               data-tip="${escAttr(`Practice in ${labInfo.en}`)}"
+               data-tip-lang="en">
+              ${ICON_LAB}<span>${UI_STRINGS.en.openLab}</span>${ICON_MODULE}
+            </a>` : ''}
+        `;
+
+        const outFooterVN = `
+          <a href="${buildModuleHref(step.targetFile, 'vn', step.targetSec)}"
+             class="outbound-chip ${modCls}"
+             onclick="syncNavState('vn', event)"
+             data-tip="${escAttr(`Học chi tiết Mục ${step.targetSec} trong Phần ${step.targetPart} (${step.targetFile})`)}"
+             data-tip-lang="vn">
+            <span>Phần ${step.targetPart} · ${step.targetSec}</span>${ICON_MODULE}
+          </a>
+          ${labInfo ? `
+            <a href="${buildLabHref(step.labKey, 'vn')}"
+               class="outbound-chip mod-lab"
+               onclick="syncNavState('vn', event)"
+               data-tip="${escAttr(`Thực hành tại ${labInfo.vn}`)}"
+               data-tip-lang="vn">
+              ${ICON_LAB}<span>${UI_STRINGS.vn.openLab}</span>${ICON_MODULE}
+            </a>` : ''}
+        `;
 
         return `
           <div class="flow-step" id="flow-step-${idx}">
@@ -1909,7 +2434,13 @@
               <button class="flow-btn ${choice === 'no' ? 'selected-no' : ''}" onclick="chooseFlow('${step.id}', 'no', ${idx})">${noLabel}</button>
             </div>
             <div class="flow-outcome ${step.divergeOnNo ? 'diverge' : ''}">
-              ${createFlipCardHTML({ id: `fo-${step.id}`, en: step.out.en, vn: step.out.vn })}
+              ${createFlipCardHTML({
+                id: `fo-${step.id}`,
+                en: step.out.en,
+                vn: step.out.vn,
+                extraFooterEN: outFooterEN,
+                extraFooterVN: outFooterVN
+              })}
             </div>
           </div>
         `;
@@ -1921,7 +2452,6 @@
 
     function chooseFlow(stepId, answer, idx) {
       state.flowChoices[stepId] = answer;
-      // Clear choices below this step
       for (let i = idx + 1; i < FLOW_STEPS.length; i++) {
         delete state.flowChoices[FLOW_STEPS[i].id];
       }
@@ -1939,7 +2469,6 @@
           el.classList.add('dim-step');
         } else if (c) {
           el.classList.add('active-step');
-          // Stop if terminal branch reached
           if ((step.divergeOnNo && c === 'no') || (!step.divergeOnNo && c === 'yes')) {
             stopped = true;
           }
@@ -1953,10 +2482,61 @@
     }
 
     /* ------------------------------------------------------------------------
-       9. RENDER VIEW 3: TAYLOR VS. FOURIER PIPELINE + LIVE SVG
+       12. RENDER VIEW 3: TAYLOR VS. FOURIER PIPELINE + LIVE SVG + DEEP LINKS
        ------------------------------------------------------------------------ */
     function renderPipeline() {
       const container = document.getElementById('pipeline-container');
+      const L = state.lang;
+      const isVN = L === 'vn';
+
+      const tHeader = `
+        <div class="pipeline-col-header">
+          <strong style="color:var(--accent-p3); font-size:13.5px;">
+            ${isVN ? 'Chuỗi Taylor (Phần III · 11.8–11.11+)' : 'Taylor Series (Part III · 11.8–11.11+)'}
+          </strong>
+          <div class="card-footer-group">
+            <a href="${buildModuleHref('part3.html', L)}"
+               class="outbound-chip mod-p3"
+               onclick="syncNavState('${L}', event)"
+               data-tip="${escAttr(isVN ? 'Mở Phần III: Chuỗi lũy thừa & Taylor (part3.html)' : 'Open Part III: Power & Taylor Series (part3.html)')}"
+               data-tip-lang="${L}">
+              <span>${isVN ? 'Phần 3' : 'Part 3'}</span>${ICON_MODULE}
+            </a>
+            <a href="${buildLabHref('taylor', L)}"
+               class="outbound-chip mod-lab"
+               onclick="syncNavState('${L}', event)"
+               data-tip="${escAttr(isVN ? `Mở ${LAB_TARGETS.taylor.vn}` : `Launch ${LAB_TARGETS.taylor.en}`)}"
+               data-tip-lang="${L}">
+              ${ICON_LAB}<span>${isVN ? 'Lab Taylor' : 'Taylor Lab'}</span>${ICON_MODULE}
+            </a>
+          </div>
+        </div>
+      `;
+
+      const fHeader = `
+        <div class="pipeline-col-header">
+          <strong style="color:var(--accent-p4); font-size:13.5px;">
+            ${isVN ? 'Chuỗi Fourier (Phần IV · 11.12+)' : 'Fourier Series (Part IV · 11.12+)'}
+          </strong>
+          <div class="card-footer-group">
+            <a href="${buildModuleHref('part4.html', L)}"
+               class="outbound-chip mod-p4"
+               onclick="syncNavState('${L}', event)"
+               data-tip="${escAttr(isVN ? 'Mở Phần IV: Chuỗi lượng giác & Fourier (part4.html)' : 'Open Part IV: Trigonometric & Fourier Series (part4.html)')}"
+               data-tip-lang="${L}">
+              <span>${isVN ? 'Phần 4' : 'Part 4'}</span>${ICON_MODULE}
+            </a>
+            <a href="${buildLabHref('fourier', L)}"
+               class="outbound-chip mod-lab"
+               onclick="syncNavState('${L}', event)"
+               data-tip="${escAttr(isVN ? `Mở ${LAB_TARGETS.fourier.vn}` : `Launch ${LAB_TARGETS.fourier.en}`)}"
+               data-tip-lang="${L}">
+              ${ICON_LAB}<span>${isVN ? 'Lab Fourier' : 'Fourier Lab'}</span>${ICON_MODULE}
+            </a>
+          </div>
+        </div>
+      `;
+
       const tHTML = PIPELINE_DATA.taylor.map((c, i) =>
         createFlipCardHTML({ id: `pipe-t-${i}`, partClass: 'part-3', en: c.en, vn: c.vn }) +
         (i < PIPELINE_DATA.taylor.length - 1 ? '<div class="pipeline-arrow">↓</div>' : '')
@@ -1968,8 +2548,8 @@
       ).join('');
 
       container.innerHTML = `
-        <div class="pipeline-col">${tHTML}</div>
-        <div class="pipeline-col">${fHTML}</div>
+        <div class="pipeline-col">${tHeader}${tHTML}</div>
+        <div class="pipeline-col">${fHeader}${fHTML}</div>
       `;
 
       renderMathIn(container);
@@ -2037,32 +2617,64 @@
     }
 
     /* ------------------------------------------------------------------------
-       10. SLIDE-OVER DRILL-DOWN DRAWER
+       13. SLIDE-OVER DRILL-DOWN DRAWER (WITH STANDARDIZED OUTBOUND LINKS)
        ------------------------------------------------------------------------ */
     function openDrawer(nodeId) {
-      let foundNode = null, foundPart = 1;
+      state.drawerNodeId = nodeId;
+      let foundNode = null, foundPartObj = null;
       for (const p of PARTS_DATA) {
         const n = p.nodes.find(x => x.id === nodeId);
-        if (n) { foundNode = n; foundPart = p.part; break; }
+        if (n) { foundNode = n; foundPartObj = p; break; }
       }
-      if (!foundNode) return;
+      if (!foundNode || !foundPartObj) return;
 
-      const langData = foundNode[state.lang];
-      document.getElementById('drawer-tag').textContent = langData.tag;
+      const L = state.lang;
+      const isVN = L === 'vn';
+      const langData = foundNode[L];
+      const tagEl = document.getElementById('drawer-tag');
+      tagEl.textContent = langData.tag;
+      tagEl.style.background = `var(--accent-p${foundPartObj.part}-soft)`;
+      tagEl.style.color = `var(--accent-p${foundPartObj.part})`;
       document.getElementById('drawer-title').textContent = langData.title;
+
+      const labKey = foundNode.labKey || foundPartObj.labKey;
+      const labInfo = labKey ? LAB_TARGETS[labKey] : null;
+      const modHref = buildModuleHref(foundPartObj.file, L, foundNode.secParam);
+      const labHref = buildLabHref(labKey, L);
+
+      const outboundBar = `
+        <div class="drawer-outbound-bar">
+          <a href="${modHref}"
+             class="outbound-chip mod-p${foundPartObj.part}"
+             onclick="syncNavState('${L}', event)"
+             data-tip="${escAttr(isVN ? `Mở bài học đầy đủ ${langData.tag} trong ${foundPartObj.file}` : `Open full lesson ${langData.tag} in ${foundPartObj.file}`)}"
+             data-tip-lang="${L}">
+            <span>${isVN ? `Mở Phần ${foundPartObj.part} · ${langData.tag}` : `Open Part ${foundPartObj.part} · ${langData.tag}`}</span>${ICON_MODULE}
+          </a>
+          ${labInfo ? `
+            <a href="${labHref}"
+               class="outbound-chip mod-lab"
+               onclick="syncNavState('${L}', event)"
+               data-tip="${escAttr(isVN ? `Mở ${labInfo.vn} (lab_exercise.html)` : `Launch ${labInfo.en} (lab_exercise.html)`)}"
+               data-tip-lang="${L}">
+              ${ICON_LAB}<span>${isVN ? 'Mở Phòng thực hành' : 'Launch Practical Lab'}</span>${ICON_MODULE}
+            </a>` : ''}
+        </div>
+      `;
 
       const body = document.getElementById('drawer-body');
       const cardsHTML = foundNode.drawer.cards.map((c, idx) =>
         createFlipCardHTML({
           id: `drawer-card-${idx}`,
-          partClass: `part-${foundPart}`,
+          partClass: `part-${foundPartObj.part}`,
           en: c.en,
           vn: c.vn
         })
       ).join('');
 
       body.innerHTML = `
-        <div class="drawer-svg-box">${getIllustrativeSVG(foundNode.drawer.svgType, foundPart)}</div>
+        ${outboundBar}
+        <div class="drawer-svg-box">${getIllustrativeSVG(foundNode.drawer.svgType, foundPartObj.part)}</div>
         ${cardsHTML}
       `;
 
@@ -2072,6 +2684,7 @@
     }
 
     function closeDrawer() {
+      state.drawerNodeId = null;
       document.getElementById('drawer-backdrop').classList.remove('open');
       document.getElementById('drawer').classList.remove('open');
     }
@@ -2138,10 +2751,11 @@
     }
 
     /* ------------------------------------------------------------------------
-       11. COMPOSABLE INTERACTIVE LAB MODAL (GEOMETRIC & P-SERIES)
+       14. COMPOSABLE QUICK LAB MODAL (Synced with Full lab_exercise.html Link)
        ------------------------------------------------------------------------ */
     function openLabModal() {
       document.getElementById('lab-modal').classList.add('open');
+      updateModalFullLabLink();
       renderLabPlot();
     }
 
@@ -2156,7 +2770,20 @@
       document.getElementById('ctrl-a-wrap').style.display = mode === 'geo' ? 'flex' : 'none';
       document.getElementById('ctrl-r-wrap').style.display = mode === 'geo' ? 'flex' : 'none';
       document.getElementById('ctrl-p-wrap').style.display = mode === 'p' ? 'flex' : 'none';
+      updateModalFullLabLink();
       renderLabPlot();
+    }
+
+    function updateModalFullLabLink() {
+      const link = document.getElementById('modal-full-lab-link');
+      if (!link) return;
+      const L = state.lang;
+      const targetKey = state.labMode === 'geo' ? 'geometric' : 'convergence';
+      const info = LAB_TARGETS[targetKey];
+      link.href = buildLabHref(targetKey, L);
+      link.innerHTML = `${ICON_LAB}<span>${UI_STRINGS[L].fullLabStudio}</span>${ICON_MODULE}`;
+      link.setAttribute('data-tip', L === 'vn' ? `Mở ${info.vn} trong lab_exercise.html` : `Open ${info.en} in lab_exercise.html`);
+      link.setAttribute('data-tip-lang', L);
     }
 
     function renderLabPlot() {
@@ -2193,7 +2820,6 @@
         }
       }
 
-      // Status Banner
       const statusEl = document.getElementById('lab-status');
       statusEl.className = `status-banner ${converges ? 'status-conv' : 'status-div'}`;
       const lastS = sums[sums.length - 1];
@@ -2209,7 +2835,6 @@
         `;
       }
 
-      // Draw SVG
       const w = 760, h = 290, padL = 46, padR = 24, padT = 24, padB = 32;
       const plotW = w - padL - padR, plotH = h - padT - padB;
       const allVals = [...terms, ...sums, 0, ...(exactSum !== null ? [exactSum] : [])];
@@ -2234,7 +2859,6 @@
         <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="${borderCol}" stroke-width="1.2" />
       `;
 
-      // Exact sum line
       if (exactSum !== null) {
         const yS = mapY(exactSum);
         svgContent += `
@@ -2243,11 +2867,9 @@
         `;
       }
 
-      // Partial sum polyline
       const sumPts = sums.map((s, i) => `${mapX(i).toFixed(1)},${mapY(s).toFixed(1)}`).join(' ');
       svgContent += `<polyline points="${sumPts}" fill="none" stroke="${sumCol}" stroke-width="2" />`;
 
-      // Bars for terms a_n & dots for partial sums s_n
       terms.forEach((t, i) => {
         const cx = mapX(i);
         const cyT = mapY(t);
@@ -2257,7 +2879,6 @@
         svgContent += `<circle cx="${cx.toFixed(1)}" cy="${cyS.toFixed(1)}" r="3.5" fill="${sumCol}" />`;
       });
 
-      // Legend
       svgContent += `
         <rect x="${padL + 10}" y="8" width="10" height="10" fill="${termCol}" fill-opacity="0.6" rx="2" />
         <text x="${padL + 25}" y="17" fill="${textCol}" font-size="11" font-family="sans-serif">a_n</text>
@@ -2269,7 +2890,66 @@
     }
 
     /* ------------------------------------------------------------------------
-       12. NAVIGATION, THEME, LANGUAGE & SHORTCUTS
+       15. STATIC OUTBOUND LINKS & TOOLTIPS SYNCHRONIZER
+       ------------------------------------------------------------------------ */
+    function updateStaticLinksAndTips() {
+      const L = state.lang;
+      const S = UI_STRINGS[L];
+      const isVN = L === 'vn';
+
+      // Topbar module links & hovertexts
+      const navMap = [
+        { id: 'nav-p1', href: buildModuleHref('part1.html', L), tip: S.tipNavP1, lang: L },
+        { id: 'nav-p2', href: buildModuleHref('part2.html', L), tip: S.tipNavP2, lang: L },
+        { id: 'nav-p3', href: buildModuleHref('part3.html', L), tip: S.tipNavP3, lang: L },
+        { id: 'nav-p4', href: buildModuleHref('part4.html', L), tip: S.tipNavP4, lang: L },
+        { id: 'nav-lab', href: buildLabHref('', L), tip: S.tipNavLab, lang: L }
+      ];
+      navMap.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        el.href = item.href;
+        el.setAttribute('data-tip', item.tip);
+        el.setAttribute('data-tip-lang', item.lang);
+      });
+
+      // Toolbar button hovertexts
+      document.getElementById('btn-quick-lab').setAttribute('data-tip', S.tipQuickLab);
+      document.getElementById('btn-flip-all').setAttribute('data-tip', S.tipFlipAll);
+      document.getElementById('btn-theme').setAttribute('data-tip', S.tipTheme);
+
+      // View 2 Flowchart header outbound links
+      const flowP2 = document.getElementById('flow-part2-link');
+      flowP2.href = buildModuleHref('part2.html', L, '11.7');
+      flowP2.innerHTML = `<span>${S.flowPart2Btn}</span>${ICON_MODULE}`;
+      flowP2.setAttribute('data-tip', isVN ? 'Mở mục 11.7 & Bộ luyện tập chiến lược trong part2.html' : 'Open Section 11.7 & Strategy Trainer in part2.html');
+      flowP2.setAttribute('data-tip-lang', L);
+
+      const flowLab = document.getElementById('flow-lab-link');
+      flowLab.href = buildLabHref('convergence', L);
+      flowLab.innerHTML = `${ICON_LAB}<span>${S.flowLabBtn}</span>${ICON_MODULE}`;
+      flowLab.setAttribute('data-tip', isVN ? `Mở ${LAB_TARGETS.convergence.vn} (lab_exercise.html)` : `Launch ${LAB_TARGETS.convergence.en} (lab_exercise.html)`);
+      flowLab.setAttribute('data-tip-lang', L);
+
+      // View 3 Live Comparison Plot outbound lab links
+      const plotTaylor = document.getElementById('plot-taylor-lab-link');
+      plotTaylor.href = buildLabHref('taylor', L);
+      plotTaylor.innerHTML = `${ICON_LAB}<span>${isVN ? 'Lab Taylor' : 'Taylor Lab'}</span>${ICON_MODULE}`;
+      plotTaylor.setAttribute('data-tip', isVN ? `Khám phá đầy đủ ${LAB_TARGETS.taylor.vn}` : `Explore full ${LAB_TARGETS.taylor.en}`);
+      plotTaylor.setAttribute('data-tip-lang', L);
+
+      const plotFourier = document.getElementById('plot-fourier-lab-link');
+      plotFourier.href = buildLabHref('fourier', L);
+      plotFourier.innerHTML = `${ICON_LAB}<span>${isVN ? 'Lab Fourier' : 'Fourier Lab'}</span>${ICON_MODULE}`;
+      plotFourier.setAttribute('data-tip', isVN ? `Khám phá đầy đủ ${LAB_TARGETS.fourier.vn}` : `Explore full ${LAB_TARGETS.fourier.en}`);
+      plotFourier.setAttribute('data-tip-lang', L);
+
+      // Quick Lab Modal outbound full studio link
+      updateModalFullLabLink();
+    }
+
+    /* ------------------------------------------------------------------------
+       16. NAVIGATION, THEME, LANGUAGE & SHORTCUTS
        ------------------------------------------------------------------------ */
     function switchView(viewName) {
       state.view = viewName;
@@ -2283,22 +2963,34 @@
     function setGlobalLang(lang) {
       state.lang = lang;
       localStorage.setItem('ch11_lang', lang);
+      document.documentElement.lang = lang === 'vn' ? 'vi' : 'en';
       document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
       document.getElementById('btn-lang-vn').classList.toggle('active', lang === 'vn');
 
-      // Update UI chrome
+      // Update static UI chrome
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.dataset.i18n;
         if (UI_STRINGS[lang][key]) el.textContent = UI_STRINGS[lang][key];
       });
+      const collapseBtn = document.getElementById('btn-collapse-toggle');
+      if (collapseBtn) {
+        collapseBtn.textContent = state.collapsed ? UI_STRINGS[lang].expandNodes : UI_STRINGS[lang].collapseNodes;
+      }
 
       // Sync all flip cards to chosen primary language
       document.querySelectorAll('.flip-card').forEach(card => {
         card.classList.toggle('is-flipped', lang === 'vn');
       });
 
+      // Refresh language-aware links, tooltips, and dynamic panels
+      updateStaticLinksAndTips();
+      renderPipeline();
       if (state.view === 'flowchart') renderFlowchart();
+      if (state.drawerNodeId && document.getElementById('drawer').classList.contains('open')) {
+        openDrawer(state.drawerNodeId);
+      }
       if (document.getElementById('lab-modal').classList.contains('open')) renderLabPlot();
+      requestAnimationFrame(drawMindmapConnectors);
     }
 
     function toggleTheme() {
@@ -2317,36 +3009,6 @@
       });
     }
 
-    function handleModuleLink(event, partNum, href) {
-      // Allow normal navigation if hosted with sibling files, or offer instant focus preview
-      event.preventDefault();
-      const msg = state.lang === 'en'
-        ? `Module ${href} will connect when built. Focus Part ${partNum} here?`
-        : `Tệp ${href} sẽ kết nối khi hoàn thiện. Tập trung Phần ${partNum} tại đây?`;
-      showToast(msg, state.lang === 'en' ? `Focus Part ${partNum}` : `Xem Phần ${partNum}`, () => {
-        switchView('mindmap');
-        filterPart(String(partNum));
-      });
-    }
-
-    let toastTimer;
-    function showToast(message, actionLabel = '', actionFn = null) {
-      const toast = document.getElementById('toast');
-      const msgEl = document.getElementById('toast-msg');
-      const btnEl = document.getElementById('toast-action');
-      msgEl.textContent = message;
-      if (actionLabel && actionFn) {
-        btnEl.textContent = actionLabel;
-        btnEl.style.display = 'inline-block';
-        btnEl.onclick = () => { actionFn(); toast.classList.remove('show'); };
-      } else {
-        btnEl.style.display = 'none';
-      }
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 4500);
-    }
-
     function renderMathIn(el) {
       if (typeof renderMathInElement === 'function') {
         renderMathInElement(el, {
@@ -2359,6 +3021,12 @@
       }
     }
 
+    // Cross-tab language & theme sync
+    window.addEventListener('storage', e => {
+      if (e.key === 'ch11_theme' && e.newValue) { state.theme = e.newValue; applyTheme(); }
+      if (e.key === 'ch11_lang' && e.newValue && e.newValue !== state.lang) { setGlobalLang(e.newValue); }
+    });
+
     // Keyboard shortcuts
     document.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
@@ -2369,7 +3037,7 @@
       if (key === 'escape') { closeDrawer(); closeLabModal(); }
     });
 
-    // ResizeObserver for crisp SVG mindmap connectors
+    // Initialize application and ResizeObserver for crisp SVG mindmap connectors
     window.addEventListener('load', () => {
       applyTheme();
       renderMindmap();
@@ -2377,7 +3045,6 @@
       renderPipeline();
       setGlobalLang(state.lang);
 
-      // Re-run KaTeX once CDN script finishes
       setTimeout(() => {
         renderMathIn(document.body);
         drawMindmapConnectors();
