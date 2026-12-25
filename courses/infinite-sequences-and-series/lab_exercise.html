@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ch.11 · Interactive Practical Exercise Lab</title>
+
+  <!-- Typography: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for crisp LaTeX rendering (graceful fallback if offline) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM & COMPOSABLE CSS TOKENS (Rose/Crimson Phase 6 Lab Theme)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      /* Phase 6 Lab Primary Accent: Rose / Crimson */
+      --accent: #e11d48;
+      --accent-soft: rgba(225, 29, 72, 0.12);
+      --accent-border: rgba(225, 29, 72, 0.30);
+
+      /* Part Semantic Accents */
+      --p1: #3b82f6; --p1-soft: rgba(59, 130, 246, 0.12);
+      --p2: #10b981; --p2-soft: rgba(16, 185, 129, 0.12);
+      --p3: #8b5cf6; --p3-soft: rgba(139, 92, 246, 0.12);
+      --p4: #f59e0b; --p4-soft: rgba(245, 158, 11, 0.12);
+      --p5: #e11d48; --p5-soft: rgba(225, 29, 72, 0.12);
+
+      --ok: #059669; --ok-soft: rgba(5, 150, 105, 0.12);
+      --warn: #d97706; --warn-soft: rgba(217, 119, 6, 0.12);
+      --err: #e11d48; --err-soft: rgba(225, 29, 72, 0.12);
+
+      --dial-face: #f8fafc;
+      --dial-track: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.12);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 9999px;
+      --header-h: 54px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition-flip: 440ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0b1120;
+      --bg-surface: #111827;
+      --bg-elevated: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.16);
+      --accent-border: rgba(251, 113, 133, 0.36);
+
+      --p1: #60a5fa; --p1-soft: rgba(96, 165, 250, 0.16);
+      --p2: #34d399; --p2-soft: rgba(52, 211, 153, 0.16);
+      --p3: #a78bfa; --p3-soft: rgba(167, 139, 250, 0.16);
+      --p4: #fbbf24; --p4-soft: rgba(251, 191, 36, 0.16);
+      --p5: #fb7185; --p5-soft: rgba(251, 113, 133, 0.16);
+
+      --ok: #34d399; --ok-soft: rgba(52, 211, 153, 0.16);
+      --warn: #fbbf24; --warn-soft: rgba(251, 191, 36, 0.16);
+      --err: #fb7185; --err-soft: rgba(251, 113, 133, 0.16);
+
+      --dial-face: #1e293b;
+      --dial-track: #334155;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 18px 46px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Embed Mode */
+    body.embed-mode .topbar,
+    body.embed-mode .shortcut-footer { display: none; }
+    body.embed-mode .lab-shell { padding: 10px 12px 24px; }
+
+    /* ==========================================================================
+       2. STANDARDIZED INLINE SVG ICONS & FLOATING TOOLTIP
+       ========================================================================== */
+    .std-icon {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: -1.5px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ch11-tooltip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 120;
+      max-width: 280px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      box-shadow: var(--shadow-lg);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 130ms ease, transform 130ms ease;
+    }
+    .ch11-tooltip.visible { opacity: 1; transform: translateY(0); }
+    .ch11-tooltip-meta {
+      display: inline-block;
+      margin-left: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.72;
+    }
+
+    .outbound-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4.5px;
+      border: 1px solid color-mix(in srgb, var(--lab-col, var(--accent)) 28%, transparent);
+      color: var(--lab-col, var(--accent));
+      background: color-mix(in srgb, var(--lab-col, var(--accent)) 11%, transparent);
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .outbound-chip:hover {
+      background: color-mix(in srgb, var(--lab-col, var(--accent)) 20%, transparent);
+    }
+    .outbound-chip.neutral {
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border-color: var(--border-subtle);
+    }
+    .outbound-chip.neutral:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* ==========================================================================
+       3. STICKY TOP NAVIGATION BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 12px;
+    }
+
+    .nav-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .module-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .module-nav::-webkit-scrollbar { display: none; }
+
+    .nav-pill {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-pill:hover { color: var(--text-primary); background: var(--bg-elevated); }
+    .nav-pill.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .toolbar { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+    }
+    .segmented button {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+    }
+    .segmented button.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn {
+      height: 31px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .icon-btn:hover { color: var(--text-primary); border-color: var(--border-strong); background: var(--bg-elevated); }
+
+    /* ==========================================================================
+       4. LAB SELECTOR BAR & 2-COLUMN WORKSPACE
+       ========================================================================== */
+    .lab-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 20px 58px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lab-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .lab-tabs-bar::-webkit-scrollbar { display: none; }
+
+    .lab-tab-pill {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+    .lab-tab-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .lab-tab-pill.active {
+      color: var(--text-primary);
+      font-weight: 600;
+      border-color: var(--tab-col, var(--accent));
+      background: color-mix(in srgb, var(--tab-col, var(--accent)) 11%, var(--bg-surface));
+      box-shadow: var(--shadow-sm);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 365px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       5. ATOMIC BILINGUAL 3D FLIP-CARD (With Outbound Study Footer)
+       ========================================================================== */
+    .flip-card {
+      perspective: 1200px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .flip-inner {
+      display: grid;
+      transition: transform var(--transition-flip);
+      transform-style: preserve-3d;
+    }
+    .flip-card.is-flipped .flip-inner { transform: rotateY(180deg); }
+
+    .flip-face {
+      grid-area: 1 / 1;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--lab-col, var(--accent));
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      border-color: color-mix(in srgb, var(--lab-col, var(--accent)) 40%, var(--border-subtle));
+      background: color-mix(in srgb, var(--bg-surface) 96%, var(--lab-col, var(--accent)) 4%);
+    }
+
+    .flip-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .part-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: color-mix(in srgb, var(--lab-col, var(--accent)) 14%, transparent);
+      color: var(--lab-col, var(--accent));
+    }
+    .flip-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+    }
+    .concept-title { font-size: 14.5px; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+    .concept-formula {
+      font-size: 12.5px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      overflow-x: auto;
+    }
+    .concept-note { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+    .concept-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    /* ==========================================================================
+       6. INTERACTIVE SVG ROTARY DIALS + SLIDERS + NUMERIC DECK
+       ========================================================================== */
+    .dials-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .dial-unit {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dial-svg {
+      width: 74px;
+      height: 74px;
+      cursor: ns-resize;
+      touch-action: none;
+      outline: none;
+    }
+    .dial-svg:focus-visible circle.dial-knob {
+      stroke: var(--lab-col, var(--accent));
+      stroke-width: 2;
+    }
+
+    .dial-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .dial-inputs {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .num-input {
+      width: 78px;
+      height: 24px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      outline: none;
+    }
+    .num-input:focus { border-color: var(--lab-col, var(--accent)); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--lab-col, var(--accent));
+      cursor: pointer;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .ctrl-select, .formula-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .formula-input { font-family: var(--font-mono); font-size: 12px; }
+    .ctrl-select:focus, .formula-input:focus { border-color: var(--lab-col, var(--accent)); }
+
+    .transport-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .btn-sm {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all var(--transition-fast);
+    }
+    .btn-sm:hover { background: var(--bg-elevated); }
+    .btn-sm.primary {
+      background: var(--lab-col, var(--accent));
+      border-color: var(--lab-col, var(--accent));
+      color: #ffffff;
+    }
+    .btn-sm.primary:hover { filter: brightness(1.08); }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: all var(--transition-fast);
+    }
+    .chip:hover { color: var(--text-primary); border-color: var(--lab-col, var(--accent)); }
+
+    /* ==========================================================================
+       7. INTERACTIVE PRACTICAL CHALLENGE BOX
+       ========================================================================== */
+    .challenge-nav { display: flex; gap: 4px; }
+    .ch-dot {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+    .ch-dot.active { background: var(--lab-col, var(--accent)); color: #fff; }
+    .challenge-prompt { font-size: 12.5px; color: var(--text-primary); line-height: 1.5; margin-bottom: 10px; }
+    .feedback-box {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box.pass { background: var(--ok-soft); color: var(--ok); border-left: 3px solid var(--ok); }
+    .feedback-box.fail { background: var(--err-soft); color: var(--err); border-left: 3px solid var(--err); }
+    .feedback-box.hint { background: var(--warn-soft); color: var(--text-primary); border-left: 3px solid var(--warn); }
+
+    /* ==========================================================================
+       8. RIGHT STAGE: TELEMETRY STRIP & SYNCHRONIZED SVG PLOTS
+       ========================================================================== */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-label { font-size: 10.5px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.err { color: var(--err); }
+    .kpi-val.acc { color: var(--lab-col, var(--accent)); }
+
+    .stage-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .stage-title { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+    .stage-svg-box {
+      position: relative;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .stage-svg-box svg { display: block; width: 100%; height: auto; }
+
+    .formula-banner {
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .parseval-wrap {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+    .parseval-track {
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .parseval-fill { height: 100%; background: var(--p4); transition: width 160ms ease; }
+
+    .toast {
+      position: fixed;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 200ms ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ==========================================================================
+       9. KEYBOARD SHORTCUT FOOTER
+       ========================================================================== */
+    .shortcut-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 32px;
+      background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      font-size: 11px;
+      color: var(--text-muted);
+      z-index: 30;
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      margin-right: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY TOP NAVIGATION BAR (Hidden automatically when ?embed=1)
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="nav-left">
+      <span class="brand-badge">Ch.11 · Lab</span>
+      <nav class="module-nav" aria-label="Chapter Modules">
+        <a href="index.html" id="nav-master" class="nav-pill" onclick="syncNavState()" data-i18n="navMap">Mindmap</a>
+        <a href="part1.html" id="nav-p1" class="nav-pill" onclick="syncNavState()"><span class="dot" style="background:var(--p1)"></span><span data-i18n="navP1">Part I</span></a>
+        <a href="part2.html" id="nav-p2" class="nav-pill" onclick="syncNavState()"><span class="dot" style="background:var(--p2)"></span><span data-i18n="navP2">Part II</span></a>
+        <a href="part3.html" id="nav-p3" class="nav-pill" onclick="syncNavState()"><span class="dot" style="background:var(--p3)"></span><span data-i18n="navP3">Part III</span></a>
+        <a href="part4.html" id="nav-p4" class="nav-pill" onclick="syncNavState()"><span class="dot" style="background:var(--p4)"></span><span data-i18n="navP4">Part IV</span></a>
+        <a href="lab_exercise.html" class="nav-pill active"><span class="dot" style="background:var(--accent)"></span><span data-i18n="navLab">Practical Lab</span></a>
+      </nav>
+    </div>
+
+    <div class="toolbar">
+      <button class="icon-btn" id="btn-embed" onclick="copyEmbedUrl()">
+        <span>⧉</span><span data-i18n="btnEmbed">Embed URL</span>
+      </button>
+      <div class="segmented" role="group" aria-label="Language Switch">
+        <button id="btn-lang-en" class="active" onclick="setGlobalLang('en')">EN</button>
+        <button id="btn-lang-vn" onclick="setGlobalLang('vn')">VN</button>
+      </div>
+      <button class="icon-btn" id="btn-theme" onclick="toggleTheme()">
+        <span id="theme-icon">☾</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN WORKSPACE SHELL
+       ======================================================================== -->
+  <div class="lab-shell">
+    <!-- 5 Lab Selector Pills -->
+    <div class="lab-tabs-bar" role="tablist">
+      <button class="lab-tab-pill active" data-lab="geometric" style="--tab-col:var(--p1)" onclick="selectLab('geometric')">
+        <span class="dot" style="background:var(--p1)"></span><span data-i18n="tab1">01 · Geometric & Bouncing Ball</span>
+      </button>
+      <button class="lab-tab-pill" data-lab="convergence" style="--tab-col:var(--p2)" onclick="selectLab('convergence')">
+        <span class="dot" style="background:var(--p2)"></span><span data-i18n="tab2">02 · Integral & Alternating Error</span>
+      </button>
+      <button class="lab-tab-pill" data-lab="taylor" style="--tab-col:var(--p3)" onclick="selectLab('taylor')">
+        <span class="dot" style="background:var(--p3)"></span><span data-i18n="tab3">03 · Taylor Osculation & Remainder</span>
+      </button>
+      <button class="lab-tab-pill" data-lab="fourier" style="--tab-col:var(--p4)" onclick="selectLab('fourier')">
+        <span class="dot" style="background:var(--p4)"></span><span data-i18n="tab4">04 · Fourier Wave & Gibbs Lab</span>
+      </button>
+      <button class="lab-tab-pill" data-lab="playground" style="--tab-col:var(--p5)" onclick="selectLab('playground')">
+        <span class="dot" style="background:var(--p5)"></span><span data-i18n="tab5">05 · Custom Formula & Chaos</span>
+      </button>
+    </div>
+
+    <!-- 2-Column Interactive Workspace -->
+    <div class="workspace" id="workspace">
+      <!-- LEFT COLUMN: Flip-Card + Parameter Deck + Challenge Box -->
+      <aside class="left-col">
+        <div id="concept-card-mount"></div>
+
+        <div class="panel-card">
+          <div class="panel-title">
+            <span data-i18n="lblControls">Interactive Parameter Deck</span>
+            <span style="font-size:10px; opacity:0.8;" data-i18n="lblDialTip">Drag Dials / Scroll</span>
+          </div>
+          <div id="controls-mount"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-title">
+            <span data-i18n="lblChallenge">Practical Challenge</span>
+            <div class="challenge-nav" id="challenge-nav"></div>
+          </div>
+          <div id="challenge-mount"></div>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: Telemetry + Primary SVG Stage + Secondary Synchronized SVG -->
+      <main class="right-col">
+        <div class="telemetry-strip" id="telemetry-mount"></div>
+
+        <div class="stage-card">
+          <div class="stage-header">
+            <span class="stage-title" id="primary-stage-title">Primary Visualization</span>
+            <div id="primary-stage-actions"></div>
+          </div>
+          <div id="formula-banner-mount"></div>
+          <div class="stage-svg-box">
+            <svg id="svg-primary" viewBox="0 0 860 320"></svg>
+          </div>
+        </div>
+
+        <div class="stage-card" id="secondary-stage-card">
+          <div class="stage-header">
+            <span class="stage-title" id="secondary-stage-title">Synchronized View</span>
+            <div id="secondary-stage-actions"></div>
+          </div>
+          <div class="stage-svg-box">
+            <svg id="svg-secondary" viewBox="0 0 860 205"></svg>
+          </div>
+          <div id="secondary-extra-mount"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- TOAST & FLOATING TOOLTIP -->
+  <div class="toast" id="toast"></div>
+  <div class="ch11-tooltip" id="ch11-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <!-- KEYBOARD SHORTCUT FOOTER -->
+  <footer class="shortcut-footer">
+    <span><span class="kbd">L</span><span data-i18n="kbdLang">EN / VN</span></span>
+    <span><span class="kbd">F</span><span data-i18n="kbdFlip">Flip Concept Card</span></span>
+    <span><span class="kbd">T</span><span data-i18n="kbdTheme">Theme</span></span>
+  </footer>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC
+       ======================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. STANDARDIZED INLINE SVG ICONS & BILINGUAL UI STRINGS
+       ------------------------------------------------------------------------ */
+    const ICON_MODULE = `<svg class="std-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5L7 9"/><path d="M12 8.5v4a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4"/></svg>`;
+
+    const UI = {
+      en: {
+        navMap: "Mindmap", navP1: "Part I", navP2: "Part II", navP3: "Part III", navP4: "Part IV", navLab: "Practical Lab",
+        btnEmbed: "Embed URL",
+        tab1: "01 · Geometric & Bouncing Ball", tab2: "02 · Integral & Alternating Error",
+        tab3: "03 · Taylor Osculation & Remainder", tab4: "04 · Fourier Wave & Gibbs Lab",
+        tab5: "05 · Custom Formula & Chaos",
+        lblControls: "Interactive Parameter Deck", lblDialTip: "Drag Dials / Scroll",
+        lblChallenge: "Practical Challenge",
+        btnVerify: "Check My Settings", btnHint: "Hint", btnSolve: "Auto-Solve",
+        btnPlay: "▶ Play", btnPause: "⏸ Pause", btnStep: "Step +1", btnReset: "↺ Reset",
+        conv: "CONVERGES", div: "DIVERGES",
+        copied: "Embed deep-link copied to clipboard!",
+        kbdLang: "EN / VN", kbdFlip: "Flip Concept Card", kbdTheme: "Theme",
+        tipMap: "Return to Chapter 11 Master Mindmap (index.html)",
+        tipP1: "Open Part I: Foundations 11.1–11.2 (part1.html)",
+        tipP2: "Open Part II: Convergence Tests 11.3–11.7 (part2.html)",
+        tipP3: "Open Part III: Power & Taylor Series 11.8–11.11+ (part3.html)",
+        tipP4: "Open Part IV: Trigonometric & Fourier Series 11.12+ (part4.html)",
+        tipEmbed: "Copy clean embeddable URL for the current lab & language",
+        tipTheme: "Toggle Light / Dark theme (Shortcut: T)"
+      },
+      vn: {
+        navMap: "Sơ đồ", navP1: "Phần I", navP2: "Phần II", navP3: "Phần III", navP4: "Phần IV", navLab: "Phòng thực hành",
+        btnEmbed: "Sao chép nhúng",
+        tab1: "01 · Chuỗi hình học & Bóng nảy", tab2: "02 · Tích phân & Sai số đan dấu",
+        tab3: "03 · Đa thức Taylor & Phần dư", tab4: "04 · Sóng Fourier & Gibbs",
+        tab5: "05 · Công thức tùy chỉnh & Hỗn loạn",
+        lblControls: "Bảng điều khiển tham số", lblDialTip: "Kéo núm / Cuộn chuột",
+        lblChallenge: "Thử thách thực hành",
+        btnVerify: "Kiểm tra kết quả", btnHint: "Gợi ý", btnSolve: "Tự động giải",
+        btnPlay: "▶ Chạy", btnPause: "⏸ Dừng", btnStep: "Bước +1", btnReset: "↺ Đặt lại",
+        conv: "HỘI TỤ", div: "PHÂN KỲ",
+        copied: "Đã sao chép liên kết nhúng modal!",
+        kbdLang: "EN / VN", kbdFlip: "Lật thẻ lý thuyết", kbdTheme: "Sáng / Tối",
+        tipMap: "Quay lại Sơ đồ tổng thể Chương 11 (index.html)",
+        tipP1: "Mở Phần I: Nền tảng cơ sở 11.1–11.2 (part1.html)",
+        tipP2: "Mở Phần II: Các tiêu chuẩn hội tụ 11.3–11.7 (part2.html)",
+        tipP3: "Mở Phần III: Chuỗi lũy thừa & Taylor 11.8–11.11+ (part3.html)",
+        tipP4: "Mở Phần IV: Chuỗi lượng giác & Fourier 11.12+ (part4.html)",
+        tipEmbed: "Sao chép liên kết nhúng cho chuyên đề và ngôn ngữ hiện tại",
+        tipTheme: "Chuyển chế độ Sáng / Tối (Phím tắt: T)"
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       2. LAB METADATA, BILINGUAL FLIP-CARDS, STUDY LINKS & CHALLENGES
+       ------------------------------------------------------------------------ */
+    const LAB_META = {
+      geometric: {
+        col: "var(--p1)",
+        studyFile: "part1.html",
+        studySec: "11.2",
+        studyLabel: { en: "Study Part I · 11.2", vn: "Học Phần I · 11.2" },
+        studyTip: { en: "Open Section 11.2 Infinite Series in part1.html", vn: "Mở Mục 11.2 Chuỗi số vô hạn trong part1.html" },
+        en: {
+          tag: "PART I · 11.1 – 11.2",
+          title: "Geometric Series & Bouncing-Ball Model",
+          formula: "$$\\sum_{n=0}^{\\infty} a r^n = \\frac{a}{1-r} \\quad (|r| < 1)$$",
+          note: "Compare individual terms $a_n$ with cumulative partial sums $S_n$, or switch to the bouncing-ball distance model $D = H\\frac{1+r}{1-r}$."
+        },
+        vn: {
+          tag: "PHẦN I · 11.1 – 11.2",
+          title: "Chuỗi hình học & Mô hình Bóng nảy",
+          formula: "$$\\sum_{n=0}^{\\infty} a r^n = \\frac{a}{1-r} \\quad (|r| < 1)$$",
+          note: "So sánh số hạng $a_n$ với tổng riêng $S_n$, hoặc chuyển sang mô hình bóng nảy với tổng quãng đường $D = H\\frac{1+r}{1-r}$."
+        },
+        challenges: [
+          {
+            en: { q: "Tune $a$ and $r$ ($|r|<1$) so the exact sum is $S = 10$ with second term $a_1 = ar = 2.5$.", hint: "Solve $\\frac{a}{1-r} = 10$ and $ar = 2.5 \\implies a = 5, r = 0.5$." },
+            vn: { q: "Chỉnh $a$ và $r$ ($|r|<1$) sao cho tổng $S = 10$ và số hạng thứ hai $a_1 = ar = 2.5$.", hint: "Giải $\\frac{a}{1-r} = 10$ và $ar = 2.5 \\implies a = 5, r = 0.5$." },
+            check: p => {
+              const ok = Math.abs(p.r) < 1 && Math.abs(p.a / (1 - p.r) - 10) < 0.25 && Math.abs(p.a * p.r - 2.5) < 0.15;
+              const s = Math.abs(p.r) < 1 ? (p.a / (1 - p.r)).toFixed(2) : '∞';
+              return { ok, diag: `S = ${s}, a₁ = ${(p.a * p.r).toFixed(2)}` };
+            },
+            solve: { a: 5.0, r: 0.5, N: 14 }
+          },
+          {
+            en: { q: "Keep $a = 4.0, r = 0.70$; find the minimum $N$ such that $|S - S_N| < 0.25$.", hint: "$|S - S_N| = \\frac{a|r|^{N+1}}{1-r} < 0.25 \\implies N = 11$." },
+            vn: { q: "Giữ $a = 4.0, r = 0.70$; tìm $N$ nhỏ nhất sao cho $|S - S_N| < 0.25$.", hint: "$|S - S_N| = \\frac{a|r|^{N+1}}{1-r} < 0.25 \\implies N = 11$." },
+            check: p => {
+              const err = Math.abs(p.a * Math.pow(p.r, p.N + 1) / (1 - p.r));
+              const ok = Math.abs(p.a - 4) < 0.11 && Math.abs(p.r - 0.7) < 0.02 && p.N === 11;
+              return { ok, diag: `N = ${p.N}, |S - S_N| = ${err.toFixed(4)}` };
+            },
+            solve: { a: 4.0, r: 0.7, N: 11 }
+          },
+          {
+            en: { q: "Set $r < 0$ so partial sums oscillate and converge to $S = 3$ starting from $a = 5$ (Stewart Ex. 3).", hint: "$\\frac{5}{1-r} = 3 \\implies r = -\\frac{2}{3} \\approx -0.67$." },
+            vn: { q: "Chọn $r < 0$ để tổng riêng dao động và hội tụ về $S = 3$ với $a = 5$ (Stewart VD 3).", hint: "$\\frac{5}{1-r} = 3 \\implies r = -\\frac{2}{3} \\approx -0.67$." },
+            check: p => {
+              const s = Math.abs(p.r) < 1 ? p.a / (1 - p.r) : Infinity;
+              const ok = p.r < 0 && Math.abs(p.a - 5) < 0.15 && Math.abs(s - 3) < 0.08;
+              return { ok, diag: `a = ${p.a.toFixed(1)}, r = ${p.r.toFixed(2)}, S = ${isFinite(s) ? s.toFixed(2) : '∞'}` };
+            },
+            solve: { a: 5.0, r: -0.67, N: 15 }
+          }
+        ]
+      },
+      convergence: {
+        col: "var(--p2)",
+        studyFile: "part2.html",
+        studySec: "11.3",
+        studyLabel: { en: "Study Part II · 11.3 / 11.5", vn: "Học Phần II · 11.3 / 11.5" },
+        studyTip: { en: "Open Integral & Alternating Tests in part2.html", vn: "Mở Tiêu chuẩn Tích phân & Đan dấu trong part2.html" },
+        en: {
+          tag: "PART II · 11.3 & 11.5",
+          title: "Integral Test & Alternating Error Bounds",
+          formula: "$$\\int_{N+1}^\\infty x^{-p}\\,dx \\le R_N \\le \\int_N^\\infty x^{-p}\\,dx \\quad | \\quad |R_N| \\le b_{N+1}$$",
+          note: "Switch between Integral Test ($p$-series) and Alternating Series (Leibniz) to compare remainder bounds."
+        },
+        vn: {
+          tag: "PHẦN II · 11.3 & 11.5",
+          title: "Tiêu chuẩn tích phân & Sai số chuỗi đan dấu",
+          formula: "$$\\int_{N+1}^\\infty x^{-p}\\,dx \\le R_N \\le \\int_N^\\infty x^{-p}\\,dx \\quad | \\quad |R_N| \\le b_{N+1}$$",
+          note: "Chuyển đổi giữa Tiêu chuẩn tích phân (Chuỗi $p$) và Chuỗi đan dấu (Leibniz) để so sánh cận sai số."
+        },
+        challenges: [
+          {
+            en: { q: "In Integral mode with $p = 3$ (Stewart 11.3 Ex. 5), find the smallest $N$ so $\\frac{1}{2N^2} \\le 0.005$.", hint: "$2N^2 \\ge 200 \\implies N \\ge 10$." },
+            vn: { q: "Ở chế độ Tích phân với $p = 3$, tìm $N$ nhỏ nhất sao cho $\\frac{1}{2N^2} \\le 0.005$.", hint: "$2N^2 \\ge 200 \\implies N \\ge 10$." },
+            check: p => {
+              const ub = p.p > 1 ? Math.pow(p.N, 1 - p.p) / (p.p - 1) : Infinity;
+              const ok = p.mode === 'integral' && Math.abs(p.p - 3) < 0.06 && p.N === 10;
+              return { ok, diag: `mode=${p.mode}, p=${p.p.toFixed(2)}, N=${p.N}, bound=${isFinite(ub)?ub.toFixed(5):'∞'}` };
+            },
+            solve: { mode: 'integral', p: 3.0, N: 10, eps: 0.005 }
+          },
+          {
+            en: { q: "In Alternating mode with $p = 1$ (Alt. Harmonic), find the smallest $N$ so $|R_N| \\le b_{N+1} \\le 0.05$.", hint: "$\\frac{1}{N+1} \\le 0.05 \\implies N + 1 \\ge 20 \\implies N = 19$." },
+            vn: { q: "Ở chế độ Đan dấu với $p = 1$ (Điều hòa đan dấu), tìm $N$ nhỏ nhất để $|R_N| \\le b_{N+1} \\le 0.05$.", hint: "$\\frac{1}{N+1} \\le 0.05 \\implies N = 19$." },
+            check: p => {
+              const bNext = Math.pow(p.N + 1, -p.p);
+              const ok = p.mode === 'alternating' && Math.abs(p.p - 1) < 0.06 && p.N === 19;
+              return { ok, diag: `mode=${p.mode}, p=${p.p.toFixed(2)}, N=${p.N}, b_{N+1}=${bNext.toFixed(4)}` };
+            },
+            solve: { mode: 'alternating', p: 1.0, N: 19, eps: 0.05 }
+          },
+          {
+            en: { q: "Set $p = 1.0$ in Integral mode (Diverges!), then switch to Alternating mode to see Conditional Convergence.", hint: "Compare $p=1.0$ across both modes." },
+            vn: { q: "Đặt $p = 1.0$ ở chế độ Tích phân (Phân kỳ!), rồi chuyển sang Đan dấu để thấy Hội tụ có điều kiện.", hint: "So sánh $p=1.0$ ở cả hai chế độ." },
+            check: p => {
+              const ok = p.mode === 'alternating' && Math.abs(p.p - 1.0) < 0.06;
+              return { ok, diag: `mode=${p.mode}, p=${p.p.toFixed(2)}` };
+            },
+            solve: { mode: 'alternating', p: 1.0, N: 10, eps: 0.05 }
+          }
+        ]
+      },
+      taylor: {
+        col: "var(--p3)",
+        studyFile: "part3.html",
+        studySec: "11.10",
+        studyLabel: { en: "Study Part III · 11.10", vn: "Học Phần III · 11.10" },
+        studyTip: { en: "Open Taylor & Maclaurin Series in part3.html", vn: "Mở Chuỗi Taylor & Maclaurin trong part3.html" },
+        en: {
+          tag: "PART III · 11.10 – 11.11",
+          title: "Taylor Polynomial Osculation & Remainder",
+          formula: "$$T_n(x) = \\sum_{k=0}^n \\frac{f^{(k)}(a)}{k!}(x-a)^k, \\quad R_n(x) = f(x) - T_n(x)$$",
+          note: "Drag center $a$ (green dot) or probe $x_0$ (crimson line) directly on the SVG graph!"
+        },
+        vn: {
+          tag: "PHẦN III · 11.10 – 11.11",
+          title: "Đa thức Taylor & Đánh giá Phần dư",
+          formula: "$$T_n(x) = \\sum_{k=0}^n \\frac{f^{(k)}(a)}{k!}(x-a)^k, \\quad R_n(x) = f(x) - T_n(x)$$",
+          note: "Kéo trực tiếp tâm $a$ (chấm xanh) hoặc điểm xét $x_0$ (đường đỏ) ngay trên đồ thị SVG!"
+        },
+        challenges: [
+          {
+            en: { q: "For $f(x)=\\sin(x)$ at $a=0$, find the smallest degree $n$ so $|R_n(1.5)| < 0.01$.", hint: "Try $n = 3$ (error ~0.06) vs $n = 5$ (error ~0.003)." },
+            vn: { q: "Với $f(x)=\\sin(x)$ tại $a=0$, tìm bậc $n$ nhỏ nhất để $|R_n(1.5)| < 0.01$.", hint: "Thử $n = 3$ (sai số ~0.06) và $n = 5$ (sai số ~0.003)." },
+            check: p => {
+              const err = Math.abs(evalTaylorFn(p.fn, p.x0) - evalTaylorPoly(p.fn, p.n, p.a, p.x0));
+              const ok = p.fn === 'sin' && Math.abs(p.a) < 0.15 && Math.abs(p.x0 - 1.5) < 0.15 && p.n === 5;
+              return { ok, diag: `n=${p.n}, |R_n(${p.x0.toFixed(1)})| = ${err.toFixed(5)}` };
+            },
+            solve: { fn: 'sin', n: 5, a: 0, x0: 1.5, eps: 0.01 }
+          },
+          {
+            en: { q: "For $f(x)=e^x$ with $n=2$, move center $a$ to minimize error at probe $x_0 = 2.0$.", hint: "Error vanishes when $a = x_0 = 2.0$!" },
+            vn: { q: "Với $f(x)=e^x$ và $n=2$, dịch tâm $a$ để cực tiểu hóa sai số tại $x_0 = 2.0$.", hint: "Sai số bằng $0$ khi $a = x_0 = 2.0$!" },
+            check: p => {
+              const err = Math.abs(evalTaylorFn(p.fn, p.x0) - evalTaylorPoly(p.fn, p.n, p.a, p.x0));
+              const ok = p.fn === 'exp' && p.n === 2 && Math.abs(p.x0 - 2.0) < 0.15 && Math.abs(p.a - 2.0) < 0.25;
+              return { ok, diag: `a=${p.a.toFixed(1)}, |R_2(2.0)| = ${err.toFixed(5)}` };
+            },
+            solve: { fn: 'exp', n: 2, a: 2.0, x0: 2.0, eps: 0.05 }
+          },
+          {
+            en: { q: "Select $f(x)=\\frac{1}{1-x}$ at $a=0$ and probe $x_0=1.2$ ($> R=1$): crank $n \\to 11$ to witness divergence!", hint: "Outside radius $R=1$, higher $n$ makes $T_n(1.2)$ explode." },
+            vn: { q: "Chọn $f(x)=\\frac{1}{1-x}$ tại $a=0$, đặt $x_0=1.2$ ($> R=1$): tăng $n \\to 11$ để thấy sự phân kỳ!", hint: "Ngoài bán kính $R=1$, tăng $n$ làm $T_n(1.2)$ bùng nổ." },
+            check: p => {
+              const ok = p.fn === 'geom' && Math.abs(p.a) < 0.15 && p.x0 >= 1.1 && p.n >= 9;
+              return { ok, diag: `fn=${p.fn}, x₀=${p.x0.toFixed(1)}, n=${p.n}` };
+            },
+            solve: { fn: 'geom', n: 10, a: 0, x0: 1.2, eps: 0.1 }
+          }
+        ]
+      },
+      fourier: {
+        col: "var(--p4)",
+        studyFile: "part4.html",
+        studySec: "waves",
+        studyLabel: { en: "Study Part IV · Waves", vn: "Học Phần IV · Sóng" },
+        studyTip: { en: "Open Canonical Waves & Gibbs Phenomenon in part4.html", vn: "Mở Sóng kinh điển & Hiện tượng Gibbs trong part4.html" },
+        en: {
+          tag: "PART IV · 11.12+ SUPP",
+          title: "Fourier Wave, Parseval & Gibbs Microscope",
+          formula: "$$S_N(x) = \\frac{a_0}{2} + \\sum_{n=1}^N \\left[a_n\\cos\\frac{n\\pi x}{L} + b_n\\sin\\frac{n\\pi x}{L}\\right]$$",
+          note: "Sculpt periodic waves, track Parseval energy $\\frac{E_N}{E_{\\text{total}}}$, and zoom into the ~8.95% Gibbs overshoot."
+        },
+        vn: {
+          tag: "PHẦN IV · BỔ SUNG 11.12+",
+          title: "Sóng Fourier, Parseval & Kính hiển vi Gibbs",
+          formula: "$$S_N(x) = \\frac{a_0}{2} + \\sum_{n=1}^N \\left[a_n\\cos\\frac{n\\pi x}{L} + b_n\\sin\\frac{n\\pi x}{L}\\right]$$",
+          note: "Tổng hợp sóng tuần hoàn, theo dõi năng lượng Parseval và phóng đại vùng vọt lố Gibbs ~8.95%."
+        },
+        challenges: [
+          {
+            en: { q: "On Square Wave with Gibbs Microscope ON, find the smallest $N$ capturing $> 95\\%$ Parseval energy.", hint: "Check odd $N$: $N=7$ gives ~94.9%, $N=9$ crosses 95%!" },
+            vn: { q: "Trên Sóng vuông (bật Kính hiển vi Gibbs), tìm $N$ nhỏ nhất thu được $> 95\\%$ năng lượng Parseval.", hint: "Thử $N$ lẻ: $N=7$ đạt ~94.9%, $N=9$ vượt 95%!" },
+            check: p => {
+              const pct = computeFourierEnergyPct(p.wave, p.N);
+              const ok = p.wave === 'square' && p.zoom === 'gibbs' && p.N === 9;
+              return { ok, diag: `N=${p.N}, Energy=${pct.toFixed(2)}%` };
+            },
+            solve: { wave: 'square', N: 9, L: 3.14, zoom: 'gibbs' }
+          },
+          {
+            en: { q: "On Triangle Wave ($1/n^2$ decay), find the smallest $N$ to exceed $99.5\\%$ Parseval energy!", hint: "Because of fast $1/n^2$ decay, just $N = 3$ exceeds $99.5\\%$!" },
+            vn: { q: "Trên Sóng tam giác (giảm $1/n^2$), tìm $N$ nhỏ nhất để vượt $99.5\\%$ năng lượng Parseval!", hint: "Nhờ tốc độ giảm nhanh $1/n^2$, chỉ cần $N = 3$!" },
+            check: p => {
+              const pct = computeFourierEnergyPct(p.wave, p.N);
+              const ok = p.wave === 'triangle' && p.N === 3;
+              return { ok, diag: `N=${p.N}, Energy=${pct.toFixed(3)}%` };
+            },
+            solve: { wave: 'triangle', N: 3, L: 3.14, zoom: 'full' }
+          }
+        ]
+      },
+      playground: {
+        col: "var(--p5)",
+        studyFile: "part1.html",
+        studySec: "11.1",
+        studyLabel: { en: "Study Part I · 11.1", vn: "Học Phần I · 11.1" },
+        studyTip: { en: "Open Section 11.1 Sequences & Recursion in part1.html", vn: "Mở Mục 11.1 Dãy số & Truy hồi trong part1.html" },
+        en: {
+          tag: "SYNTHESIS · 11.1 LAB",
+          title: "Custom Formula & Logistic Chaos Playground",
+          formula: "$$a_n = f(n, k) \\quad | \\quad p_{n+1} = k\\,p_n(1 - p_n)$$",
+          note: "Type any safe math expression in $n$ and $k$, or explore Stewart's 11.1 Logistic Chaos Map & Cobweb diagram."
+        },
+        vn: {
+          tag: "TỔNG HỢP · LAB 11.1",
+          title: "Công thức tùy chỉnh & Hỗn loạn Logistic",
+          formula: "$$a_n = f(n, k) \\quad | \\quad p_{n+1} = k\\,p_n(1 - p_n)$$",
+          note: "Nhập biểu thức bất kỳ theo $n$ và $k$, hoặc khám phá Bản đồ hỗn loạn Logistic & sơ đồ mạng nhện (Stewart 11.1)."
+        },
+        challenges: [
+          {
+            en: { q: "In Logistic Chaos mode, tune $k$ to produce a stable 2-cycle oscillation ($3.05 \\le k \\le 3.44$).", hint: "Try $k = 3.20$ and watch the cobweb lock onto a rectangle!" },
+            vn: { q: "Ở chế độ Hỗn loạn Logistic, chỉnh $k$ để tạo dao động chu kỳ 2 ổn định ($3.05 \\le k \\le 3.44$).", hint: "Thử $k = 3.20$ và xem sơ đồ mạng nhện khóa thành hình chữ nhật!" },
+            check: p => {
+              const ok = p.mode === 'logistic' && p.k >= 3.05 && p.k <= 3.44;
+              return { ok, diag: `mode=${p.mode}, k=${p.k.toFixed(2)}` };
+            },
+            solve: { mode: 'logistic', k: 3.20, N: 40, p0: 0.5 }
+          },
+          {
+            en: { q: "In Euler Limit `(1 + k/n)^n`, tune $k$ and $N$ so $a_N$ approximates $e^2 \\approx 7.389$ within $0.35$.", hint: "Set $k = 2.0$ and increase $N \\ge 42$." },
+            vn: { q: "Với Giới hạn Euler `(1 + k/n)^n`, chỉnh $k$ và $N$ để $a_N$ xấp xỉ $e^2 \\approx 7.389$ sai số $< 0.35$.", hint: "Đặt $k = 2.0$ và tăng $N \\ge 42$." },
+            check: p => {
+              const val = Math.pow(1 + p.k / p.N, p.N);
+              const err = Math.abs(val - Math.exp(2));
+              const ok = p.mode === 'formula' && p.expr.replace(/\s+/g, '') === '(1+k/n)^n' && err < 0.35;
+              return { ok, diag: `a_N = ${val.toFixed(3)}, |a_N - e²| = ${err.toFixed(3)}` };
+            },
+            solve: { mode: 'formula', expr: '(1 + k/n)^n', k: 2.0, N: 50 }
+          }
+        ]
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       3. APPLICATION STATE & URL DEEP-LINK PARSING (?lab=...&lang=en|vn)
+       ------------------------------------------------------------------------ */
+    function readInitialLang() {
+      const qs = new URLSearchParams(window.location.search);
+      const qLang = qs.get('lang');
+      if (qLang === 'en' || qLang === 'vn') return qLang;
+      return localStorage.getItem('ch11_lang') || 'en';
+    }
+
+    function readInitialLab() {
+      const qs = new URLSearchParams(window.location.search);
+      const labMap = { '1': 'geometric', '2': 'convergence', '3': 'taylor', '4': 'fourier', '5': 'playground' };
+      const raw = (qs.get('lab') || window.location.hash.replace(/^#/, '') || '').trim().toLowerCase();
+      const mapped = labMap[raw] || raw;
+      return LAB_META[mapped] ? mapped : 'geometric';
+    }
+
+    const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const state = {
+      theme: localStorage.getItem('ch11_theme') || (sysDark ? 'dark' : 'light'),
+      lang: readInitialLang(),
+      activeLab: readInitialLab(),
+      cardFlipped: false,
+      challengeIdx: 0,
+      animTimer: null,
+      hoverN: null,
+      params: {
+        geometric: { a: 4.0, r: 0.65, N: 12, view: 'series' },
+        convergence: { mode: 'integral', p: 2.0, N: 6, eps: 0.05 },
+        taylor: { fn: 'sin', n: 3, a: 0.0, x0: 1.0, eps: 0.05 },
+        fourier: { wave: 'square', N: 5, L: 3.14, zoom: 'full', custom: [1.0, 0.0, 0.35, 0.0, 0.2, 0.0] },
+        playground: { mode: 'formula', expr: '(1 + k/n)^n', k: 1.0, N: 30, p0: 0.5 }
+      }
+    };
+
+    function syncNavState(explicitLang = null, event = null) {
+      if (event) event.stopPropagation();
+      localStorage.setItem('ch11_lang', explicitLang || state.lang);
+      localStorage.setItem('ch11_theme', state.theme);
+    }
+
+    function buildHref(file, params = {}, hash = '') {
+      const qs = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => { if (v) qs.set(k, v); });
+      const str = qs.toString();
+      const base = str ? `${file}?${str}` : file;
+      return hash ? `${base}#${encodeURIComponent(hash)}` : base;
+    }
+
+    /* ------------------------------------------------------------------------
+       4. FLOATING TOOLTIP ENGINE
+       ------------------------------------------------------------------------ */
+    (function initTooltips() {
+      let el = null;
+      const getEl = () => el || (el = document.getElementById('ch11-tooltip'));
+
+      function show(target) {
+        const text = target.getAttribute('data-tip');
+        if (!text) return;
+        const tip = getEl();
+        const langTag = target.getAttribute('data-tip-lang');
+        tip.innerHTML = langTag
+          ? `${text}<span class="ch11-tooltip-meta">[${langTag.toUpperCase()}]</span>`
+          : text;
+        tip.classList.add('visible');
+        tip.setAttribute('aria-hidden', 'false');
+
+        const rect = target.getBoundingClientRect();
+        const tRect = tip.getBoundingClientRect();
+        const left = Math.max(10, Math.min(window.innerWidth - tRect.width - 10, rect.left + (rect.width - tRect.width) / 2));
+        let top = rect.top - tRect.height - 8;
+        if (top < 8) top = rect.bottom + 8;
+        tip.style.left = `${left.toFixed(1)}px`;
+        tip.style.top = `${top.toFixed(1)}px`;
+      }
+
+      function hide() {
+        const tip = getEl();
+        if (!tip) return;
+        tip.classList.remove('visible');
+        tip.setAttribute('aria-hidden', 'true');
+      }
+
+      document.addEventListener('mouseover', e => { const t = e.target.closest('[data-tip]'); if (t) show(t); });
+      document.addEventListener('mouseout', e => { const t = e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) hide(); });
+      document.addEventListener('focusin', e => { const t = e.target.closest('[data-tip]'); if (t) show(t); });
+      document.addEventListener('focusout', e => { if (e.target.closest('[data-tip]')) hide(); });
+      window.addEventListener('scroll', hide, true);
+    })();
+
+    /* ------------------------------------------------------------------------
+       5. SAFE RECURSIVE-DESCENT MATH PARSER (ZERO eval / new Function)
+       ------------------------------------------------------------------------ */
+    function safeFact(n) {
+      n = Math.round(n);
+      if (n < 0 || n > 170) return NaN;
+      let r = 1;
+      for (let i = 2; i <= n; i++) r *= i;
+      return r;
+    }
+
+    function evalMathExpr(expr, vars) {
+      const tokens = [];
+      const re = /\s*([0-9]*\.?[0-9]+|[a-zA-Z_][a-zA-Z0-9_]*|[+\-*/^(),])\s*/g;
+      let m, lastIdx = 0;
+      while ((m = re.exec(expr)) !== null) {
+        if (m.index !== lastIdx) return NaN;
+        tokens.push(m[1]);
+        lastIdx = re.lastIndex;
+      }
+      if (lastIdx !== expr.length || tokens.length === 0) return NaN;
+
+      let pos = 0;
+      const peek = () => tokens[pos];
+      const eat = () => tokens[pos++];
+
+      function parseExpr() {
+        let v = parseTerm();
+        while (peek() === '+' || peek() === '-') {
+          const op = eat();
+          const r = parseTerm();
+          v = op === '+' ? v + r : v - r;
+        }
+        return v;
+      }
+      function parseTerm() {
+        let v = parsePow();
+        while (peek() === '*' || peek() === '/') {
+          const op = eat();
+          const r = parsePow();
+          v = op === '*' ? v * r : v / r;
+        }
+        return v;
+      }
+      function parsePow() {
+        let v = parseUnary();
+        if (peek() === '^') {
+          eat();
+          v = Math.pow(v, parsePow());
+        }
+        return v;
+      }
+      function parseUnary() {
+        if (peek() === '-') { eat(); return -parseUnary(); }
+        if (peek() === '+') { eat(); return parseUnary(); }
+        return parsePrimary();
+      }
+      function parsePrimary() {
+        const t = peek();
+        if (!t) return NaN;
+        if (t === '(') {
+          eat();
+          const v = parseExpr();
+          if (eat() !== ')') return NaN;
+          return v;
+        }
+        if (/^[0-9]*\.?[0-9]+$/.test(t)) { eat(); return parseFloat(t); }
+        if (/^[a-zA-Z_]/.test(t)) {
+          eat();
+          const lower = t.toLowerCase();
+          if (peek() === '(') {
+            eat();
+            const arg = parseExpr();
+            if (eat() !== ')') return NaN;
+            if (lower === 'sin') return Math.sin(arg);
+            if (lower === 'cos') return Math.cos(arg);
+            if (lower === 'tan') return Math.tan(arg);
+            if (lower === 'abs') return Math.abs(arg);
+            if (lower === 'sqrt') return Math.sqrt(arg);
+            if (lower === 'ln' || lower === 'log') return Math.log(arg);
+            if (lower === 'exp') return Math.exp(arg);
+            if (lower === 'fact') return safeFact(arg);
+            return NaN;
+          }
+          if (lower === 'pi') return Math.PI;
+          if (lower === 'e') return Math.E;
+          if (lower in vars) return vars[lower];
+          return NaN;
+        }
+        return NaN;
+      }
+      try {
+        const res = parseExpr();
+        return pos === tokens.length ? res : NaN;
+      } catch { return NaN; }
+    }
+
+    /* ------------------------------------------------------------------------
+       6. CUSTOM INTERACTIVE SVG ROTARY DIAL COMPONENT
+       ------------------------------------------------------------------------ */
+    function buildDialHTML({ id, label, val, min, max, step }) {
+      const frac = Math.max(0, Math.min(1, (val - min) / (max - min)));
+      const startAng = 135, sweep = 270;
+      const curAng = startAng + frac * sweep;
+      const rad = a => a * Math.PI / 180;
+      const cx = 37, cy = 37, r = 28;
+      const pt = a => `${(cx + r * Math.cos(rad(a))).toFixed(1)},${(cy + r * Math.sin(rad(a))).toFixed(1)}`;
+      const bgArc = `M ${pt(startAng)} A ${r} ${r} 0 1 1 ${pt(startAng + sweep)}`;
+      const largeArc = frac * sweep > 180 ? 1 : 0;
+      const valArc = frac > 0.005 ? `M ${pt(startAng)} A ${r} ${r} 0 ${largeArc} 1 ${pt(curAng)}` : '';
+      const notchX = (cx + 15 * Math.cos(rad(curAng))).toFixed(1);
+      const notchY = (cy + 15 * Math.sin(rad(curAng))).toFixed(1);
+
+      return `
+        <div class="dial-unit">
+          <div class="dial-label">${label}</div>
+          <svg class="dial-svg" id="dial-${id}" tabindex="0" viewBox="0 0 74 74"
+               data-min="${min}" data-max="${max}" data-step="${step}" data-val="${val}">
+            <path d="${bgArc}" fill="none" stroke="var(--dial-track)" stroke-width="5" stroke-linecap="round" />
+            ${valArc ? `<path class="dial-arc" d="${valArc}" fill="none" stroke="var(--lab-col, var(--accent))" stroke-width="5" stroke-linecap="round" />` : ''}
+            <circle class="dial-knob" cx="${cx}" cy="${cy}" r="20" fill="var(--dial-face)" stroke="var(--border-strong)" stroke-width="1.2" />
+            <line class="dial-needle" x1="${cx}" y1="${cy}" x2="${notchX}" y2="${notchY}" stroke="var(--lab-col, var(--accent))" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+          <div class="dial-inputs">
+            <input type="number" class="num-input" id="num-${id}" value="${val}" min="${min}" max="${max}" step="${step}" />
+            <input type="range" id="rng-${id}" value="${val}" min="${min}" max="${max}" step="${step}" />
+          </div>
+        </div>
+      `;
+    }
+
+    function bindDial(id, onChange) {
+      const svg = document.getElementById(`dial-${id}`);
+      const num = document.getElementById(`num-${id}`);
+      const rng = document.getElementById(`rng-${id}`);
+      if (!svg || !num || !rng) return;
+
+      const min = parseFloat(svg.dataset.min);
+      const max = parseFloat(svg.dataset.max);
+      const step = parseFloat(svg.dataset.step);
+      const decimals = step < 0.1 ? 2 : (step < 1 ? 1 : 0);
+
+      function applyVal(v) {
+        v = Math.max(min, Math.min(max, Math.round(v / step) * step));
+        v = parseFloat(v.toFixed(decimals));
+        svg.dataset.val = v;
+        num.value = v;
+        rng.value = v;
+        const frac = (v - min) / (max - min);
+        const curAng = 135 + frac * 270;
+        const rad = a => a * Math.PI / 180;
+        const cx = 37, cy = 37, r = 28;
+        const pt = a => `${(cx + r * Math.cos(rad(a))).toFixed(1)},${(cy + r * Math.sin(rad(a))).toFixed(1)}`;
+        let arcEl = svg.querySelector('.dial-arc');
+        if (frac > 0.005) {
+          if (!arcEl) {
+            arcEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            arcEl.setAttribute('class', 'dial-arc');
+            arcEl.setAttribute('fill', 'none');
+            arcEl.setAttribute('stroke', 'var(--lab-col, var(--accent))');
+            arcEl.setAttribute('stroke-width', '5');
+            arcEl.setAttribute('stroke-linecap', 'round');
+            svg.insertBefore(arcEl, svg.querySelector('.dial-knob'));
+          }
+          arcEl.setAttribute('d', `M ${pt(135)} A ${r} ${r} 0 ${frac * 270 > 180 ? 1 : 0} 1 ${pt(curAng)}`);
+        } else if (arcEl) {
+          arcEl.remove();
+        }
+        const needle = svg.querySelector('.dial-needle');
+        needle.setAttribute('x2', (cx + 15 * Math.cos(rad(curAng))).toFixed(1));
+        needle.setAttribute('y2', (cy + 15 * Math.sin(rad(curAng))).toFixed(1));
+        onChange(v);
+      }
+
+      let dragging = false, startY = 0, startVal = 0;
+      svg.addEventListener('pointerdown', e => {
+        dragging = true;
+        startY = e.clientY;
+        startVal = parseFloat(svg.dataset.val);
+        svg.setPointerCapture(e.pointerId);
+      });
+      svg.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dy = startY - e.clientY;
+        applyVal(startVal + (dy / 130) * (max - min));
+      });
+      svg.addEventListener('pointerup', () => { dragging = false; });
+      svg.addEventListener('wheel', e => {
+        e.preventDefault();
+        applyVal(parseFloat(svg.dataset.val) + (e.deltaY < 0 ? step : -step));
+      }, { passive: false });
+      svg.addEventListener('keydown', e => {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); applyVal(parseFloat(svg.dataset.val) + step); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); applyVal(parseFloat(svg.dataset.val) - step); }
+      });
+
+      rng.addEventListener('input', () => applyVal(parseFloat(rng.value)));
+      num.addEventListener('change', () => applyVal(parseFloat(num.value) || min));
+    }
+
+    /* ------------------------------------------------------------------------
+       7. RENDER CONCEPT FLIP-CARD (WITH CONTEXTUAL OUTBOUND STUDY LINKS)
+       ------------------------------------------------------------------------ */
+    function renderConceptCard() {
+      const meta = LAB_META[state.activeLab];
+      const fL = state.lang, bL = fL === 'en' ? 'vn' : 'en';
+      const activeSec = (state.activeLab === 'convergence' && state.params.convergence.mode === 'alternating')
+        ? '11.5'
+        : meta.studySec;
+
+      const buildStudyFooter = (faceLang) => {
+        const studyHref = buildHref(meta.studyFile, { lang: faceLang, sec: activeSec }, activeSec);
+        const mapHref = buildHref('index.html', { lang: faceLang });
+        const mapLabel = faceLang === 'vn' ? 'Sơ đồ' : 'Mindmap';
+        const mapTip = UI[faceLang].tipMap;
+        return `
+          <div class="concept-footer">
+            <a href="${studyHref}" class="outbound-chip" onclick="syncNavState('${faceLang}', event)" data-tip="${meta.studyTip[faceLang]}" data-tip-lang="${faceLang}">
+              <span>${meta.studyLabel[faceLang]}</span>${ICON_MODULE}
+            </a>
+            <a href="${mapHref}" class="outbound-chip neutral" onclick="syncNavState('${faceLang}', event)" data-tip="${mapTip}" data-tip-lang="${faceLang}">
+              <span>${mapLabel}</span>${ICON_MODULE}
+            </a>
+          </div>
+        `;
+      };
+
+      const mount = document.getElementById('concept-card-mount');
+      mount.innerHTML = `
+        <div class="flip-card ${state.cardFlipped ? 'is-flipped' : ''}" id="concept-flip-card" onclick="state.cardFlipped=!state.cardFlipped; this.classList.toggle('is-flipped');">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div class="flip-top">
+                <span class="part-tag">${meta[fL].tag}</span>
+                <span class="flip-hint">${fL.toUpperCase()} ⇄ ${bL.toUpperCase()}</span>
+              </div>
+              <div class="concept-title">${meta[fL].title}</div>
+              <div class="concept-formula">${meta[fL].formula}</div>
+              <div class="concept-note">${meta[fL].note}</div>
+              ${buildStudyFooter(fL)}
+            </div>
+            <div class="flip-face flip-back">
+              <div class="flip-top">
+                <span class="part-tag">${meta[bL].tag}</span>
+                <span class="flip-hint">${bL.toUpperCase()} ⇄ ${fL.toUpperCase()}</span>
+              </div>
+              <div class="concept-title">${meta[bL].title}</div>
+              <div class="concept-formula">${meta[bL].formula}</div>
+              <div class="concept-note">${meta[bL].note}</div>
+              ${buildStudyFooter(bL)}
+            </div>
+          </div>
+        </div>
+      `;
+      renderMath(mount);
+    }
+
+    function renderChallenges() {
+      const chs = LAB_META[state.activeLab].challenges;
+      if (state.challengeIdx >= chs.length) state.challengeIdx = 0;
+      const ch = chs[state.challengeIdx];
+      const L = state.lang;
+
+      document.getElementById('challenge-nav').innerHTML = chs.map((_, i) =>
+        `<button class="ch-dot ${i === state.challengeIdx ? 'active' : ''}" onclick="state.challengeIdx=${i}; renderChallenges();">#${i+1}</button>`
+      ).join('');
+
+      const mount = document.getElementById('challenge-mount');
+      mount.innerHTML = `
+        <div class="challenge-prompt">${ch[L].q}</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button class="btn-sm primary" onclick="verifyChallenge()">${UI[L].btnVerify}</button>
+          <button class="btn-sm" onclick="toggleChallengeHint()">${UI[L].btnHint}</button>
+          <button class="btn-sm" onclick="autoSolveChallenge()">⚡ ${UI[L].btnSolve}</button>
+        </div>
+        <div class="feedback-box" id="ch-feedback"></div>
+        <div class="feedback-box hint" id="ch-hint">${ch[L].hint}</div>
+      `;
+      renderMath(mount);
+    }
+
+    function verifyChallenge() {
+      const ch = LAB_META[state.activeLab].challenges[state.challengeIdx];
+      const res = ch.check(state.params[state.activeLab]);
+      const fb = document.getElementById('ch-feedback');
+      const isVN = state.lang === 'vn';
+      fb.className = `feedback-box show ${res.ok ? 'pass' : 'fail'}`;
+      fb.innerHTML = res.ok
+        ? `<strong>✓ ${isVN ? 'Chính xác!' : 'Verified!'}</strong> (${res.diag})`
+        : `<strong>✕ ${isVN ? 'Chưa đạt điều kiện.' : 'Not quite yet.'}</strong> (${res.diag})`;
+    }
+
+    function toggleChallengeHint() {
+      document.getElementById('ch-hint').classList.toggle('show');
+    }
+
+    function autoSolveChallenge() {
+      const ch = LAB_META[state.activeLab].challenges[state.challengeIdx];
+      Object.assign(state.params[state.activeLab], ch.solve);
+      renderConceptCard();
+      renderControls();
+      renderActiveLab();
+      verifyChallenge();
+    }
+
+    /* ------------------------------------------------------------------------
+       8. BUILD CONTROLS DECK PER LAB
+       ------------------------------------------------------------------------ */
+    function renderControls() {
+      const lab = state.activeLab;
+      const p = state.params[lab];
+      const L = state.lang;
+      const mount = document.getElementById('controls-mount');
+
+      if (lab === 'geometric') {
+        mount.innerHTML = `
+          <div class="dials-grid">
+            ${buildDialHTML({ id: 'g-a', label: L==='vn'?'Số hạng đầu a':'Initial a / H', val: p.a, min: 0.5, max: 10, step: 0.1 })}
+            ${buildDialHTML({ id: 'g-r', label: L==='vn'?'Công bội r':'Ratio r', val: p.r, min: -1.25, max: 1.25, step: 0.01 })}
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>${L==='vn'?'Số hạng N':'Terms N'}</span><strong id="lbl-gn" style="font-family:var(--font-mono)">${p.N}</strong></div>
+            <input type="range" min="1" max="35" step="1" value="${p.N}" oninput="state.params.geometric.N=+this.value; document.getElementById('lbl-gn').textContent=this.value; renderLab1();" />
+          </div>
+          <div class="transport-row">
+            <button class="btn-sm primary" id="play-btn" onclick="togglePlay()">${UI[L].btnPlay}</button>
+            <button class="btn-sm" onclick="stepN()">${UI[L].btnStep}</button>
+            <button class="btn-sm" onclick="resetLab()">${UI[L].btnReset}</button>
+          </div>
+          <div class="preset-chips">
+            <button class="chip" onclick="setGeoPreset(0.5,0.5,12)">Zeno (½, ½)</button>
+            <button class="chip" onclick="setGeoPreset(5,-0.67,15)">Alt (5, -2/3)</button>
+            <button class="chip" onclick="setGeoPreset(2,1.0,12)">Boundary (r=1)</button>
+            <button class="chip" onclick="setGeoPreset(1,1.12,12)">Diverging</button>
+          </div>
+        `;
+        bindDial('g-a', v => { p.a = v; renderLab1(); });
+        bindDial('g-r', v => { p.r = v; renderLab1(); });
+      }
+      else if (lab === 'convergence') {
+        mount.innerHTML = `
+          <select class="ctrl-select" onchange="state.params.convergence.mode=this.value; renderConceptCard(); renderLab2();">
+            <option value="integral" ${p.mode==='integral'?'selected':''}>${L==='vn'?'Tiêu chuẩn tích phân (Chuỗi p)':'Integral Test (p-Series)'}</option>
+            <option value="alternating" ${p.mode==='alternating'?'selected':''}>${L==='vn'?'Chuỗi đan dấu (Leibniz)':'Alternating Series (Leibniz)'}</option>
+          </select>
+          <div class="dials-grid">
+            ${buildDialHTML({ id: 'c-p', label: L==='vn'?'Số mũ p':'Exponent p', val: p.p, min: 0.4, max: 4.0, step: 0.05 })}
+            ${buildDialHTML({ id: 'c-n', label: L==='vn'?'Số hạng N':'Terms N', val: p.N, min: 1, max: 30, step: 1 })}
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>${L==='vn'?'Ngưỡng sai số ε':'Tolerance ε'}</span><strong id="lbl-ceps" style="font-family:var(--font-mono)">${p.eps.toFixed(3)}</strong></div>
+            <input type="range" min="0.001" max="0.25" step="0.001" value="${p.eps}" oninput="state.params.convergence.eps=+this.value; document.getElementById('lbl-ceps').textContent=(+this.value).toFixed(3); renderLab2();" />
+          </div>
+          <div class="preset-chips">
+            <button class="chip" onclick="setConvPreset(2.0)">Basel (p=2)</button>
+            <button class="chip" onclick="setConvPreset(1.0)">Harmonic (p=1)</button>
+            <button class="chip" onclick="setConvPreset(0.5)">√n (p=0.5)</button>
+            <button class="chip" onclick="setConvPreset(3.0)">Cube (p=3)</button>
+          </div>
+        `;
+        bindDial('c-p', v => { p.p = v; renderLab2(); });
+        bindDial('c-n', v => { p.N = v; renderLab2(); });
+      }
+      else if (lab === 'taylor') {
+        mount.innerHTML = `
+          <select class="ctrl-select" onchange="state.params.taylor.fn=this.value; state.params.taylor.a=0; renderControls(); renderLab3();">
+            <option value="sin" ${p.fn==='sin'?'selected':''}>sin(x)  [R = ∞]</option>
+            <option value="cos" ${p.fn==='cos'?'selected':''}>cos(x)  [R = ∞]</option>
+            <option value="exp" ${p.fn==='exp'?'selected':''}>eˣ  [R = ∞]</option>
+            <option value="ln" ${p.fn==='ln'?'selected':''}>ln(1 + x)  [R = 1]</option>
+            <option value="geom" ${p.fn==='geom'?'selected':''}>1 / (1 − x)  [R = 1]</option>
+            <option value="atan" ${p.fn==='atan'?'selected':''}>arctan(x)  [R = 1]</option>
+          </select>
+          <div class="dials-grid">
+            ${buildDialHTML({ id: 't-n', label: L==='vn'?'Bậc n':'Degree n', val: p.n, min: 0, max: 11, step: 1 })}
+            ${buildDialHTML({ id: 't-a', label: L==='vn'?'Tâm a':'Center a', val: p.a, min: p.fn==='ln'?-0.6:(p.fn==='geom'?-2:-3), max: p.fn==='geom'?0.6:3, step: 0.1 })}
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>${L==='vn'?'Điểm xét x₀':'Probe x₀'}</span><strong id="lbl-tx0" style="font-family:var(--font-mono)">${p.x0.toFixed(2)}</strong></div>
+            <input type="range" id="rng-tx0" min="-3.5" max="3.5" step="0.05" value="${p.x0}" oninput="state.params.taylor.x0=+this.value; document.getElementById('lbl-tx0').textContent=(+this.value).toFixed(2); renderLab3();" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>${L==='vn'?'Ngưỡng ε':'Tolerance ε'}</span><strong id="lbl-teps" style="font-family:var(--font-mono)">${p.eps.toFixed(3)}</strong></div>
+            <input type="range" min="0.001" max="0.5" step="0.005" value="${p.eps}" oninput="state.params.taylor.eps=+this.value; document.getElementById('lbl-teps').textContent=(+this.value).toFixed(3); renderLab3();" />
+          </div>
+          <div class="transport-row">
+            <button class="btn-sm primary" id="play-btn" onclick="togglePlay()">${UI[L].btnPlay}</button>
+            <button class="btn-sm" onclick="stepN()">${UI[L].btnStep}</button>
+            <button class="btn-sm" onclick="resetLab()">${UI[L].btnReset}</button>
+          </div>
+        `;
+        bindDial('t-n', v => { p.n = v; renderLab3(); });
+        bindDial('t-a', v => { p.a = v; renderLab3(); });
+      }
+      else if (lab === 'fourier') {
+        const customHTML = p.wave === 'custom' ? `
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px;">
+            ${p.custom.map((v, i) => `
+              <div class="slider-row" style="margin:0;">
+                <div class="slider-head"><span>b${i+1}</span><strong id="lbl-fb${i}">${v.toFixed(2)}</strong></div>
+                <input type="range" min="-1.2" max="1.2" step="0.05" value="${v}" oninput="state.params.fourier.custom[${i}]=+this.value; document.getElementById('lbl-fb${i}').textContent=(+this.value).toFixed(2); renderLab4();" />
+              </div>
+            `).join('')}
+          </div>` : '';
+
+        mount.innerHTML = `
+          <select class="ctrl-select" onchange="state.params.fourier.wave=this.value; renderControls(); renderLab4();">
+            <option value="square" ${p.wave==='square'?'selected':''}>Square Wave (−1 / 1)</option>
+            <option value="sawtooth" ${p.wave==='sawtooth'?'selected':''}>Sawtooth Wave (x)</option>
+            <option value="triangle" ${p.wave==='triangle'?'selected':''}>Triangle Wave (|x|)</option>
+            <option value="rectified" ${p.wave==='rectified'?'selected':''}>Full-Wave Rectified (|sin x|)</option>
+            <option value="custom" ${p.wave==='custom'?'selected':''}>Custom Harmonics (b₁…b₆)</option>
+          </select>
+          <div class="dials-grid">
+            ${buildDialHTML({ id: 'f-n', label: L==='vn'?'Họa âm N':'Harmonics N', val: p.N, min: 1, max: 35, step: 1 })}
+            ${buildDialHTML({ id: 'f-l', label: L==='vn'?'Nửa chu kỳ L':'Half-Period L', val: p.L, min: 1.0, max: 3.14, step: 0.02 })}
+          </div>
+          ${customHTML}
+          <div class="transport-row">
+            <button class="btn-sm primary" id="play-btn" onclick="togglePlay()">${UI[L].btnPlay}</button>
+            <button class="btn-sm" onclick="state.params.fourier.zoom = state.params.fourier.zoom==='full'?'gibbs':'full'; renderControls(); renderLab4();">
+              ${p.zoom==='gibbs' ? (L==='vn'?'🔍 Kính Gibbs: BẬT':'🔍 Gibbs Zoom: ON') : (L==='vn'?'🔍 Kính Gibbs: TẮT':'🔍 Gibbs Zoom: OFF')}
+            </button>
+            <button class="btn-sm" onclick="resetLab()">${UI[L].btnReset}</button>
+          </div>
+        `;
+        bindDial('f-n', v => { p.N = v; renderLab4(); });
+        bindDial('f-l', v => { p.L = v; renderLab4(); });
+      }
+      else if (lab === 'playground') {
+        const isLog = p.mode === 'logistic';
+        mount.innerHTML = `
+          <select class="ctrl-select" onchange="state.params.playground.mode=this.value; if(this.value==='logistic'){state.params.playground.k=3.2; state.params.playground.N=40;} renderControls(); renderLab5();">
+            <option value="formula" ${!isLog?'selected':''}>${L==='vn'?'Chế độ công thức aₙ = f(n, k)':'Formula Mode: aₙ = f(n, k)'}</option>
+            <option value="logistic" ${isLog?'selected':''}>${L==='vn'?'Hỗn loạn Logistic (Stewart 11.1)':'Logistic Chaos Map (Stewart 11.1)'}</option>
+          </select>
+          ${!isLog ? `<input type="text" class="formula-input" id="pg-expr" value="${p.expr}" placeholder="(1 + k/n)^n" oninput="state.params.playground.expr=this.value; renderLab5();" />` : ''}
+          <div class="dials-grid">
+            ${buildDialHTML({ id: 'p-k', label: L==='vn'?'Tham số k':'Parameter k', val: p.k, min: isLog?0.5:-3, max: isLog?4.0:6, step: 0.05 })}
+            ${buildDialHTML({ id: 'p-n', label: L==='vn'?'Số bước N':'Terms N', val: p.N, min: 10, max: 80, step: 1 })}
+          </div>
+          ${isLog ? `
+            <div class="slider-row">
+              <div class="slider-head"><span>${L==='vn'?'Dân số đầu p₀':'Initial p₀'}</span><strong id="lbl-p0" style="font-family:var(--font-mono)">${p.p0.toFixed(2)}</strong></div>
+              <input type="range" min="0.05" max="0.95" step="0.01" value="${p.p0}" oninput="state.params.playground.p0=+this.value; document.getElementById('lbl-p0').textContent=(+this.value).toFixed(2); renderLab5();" />
+            </div>` : ''}
+          <div class="preset-chips">
+            <button class="chip" onclick="setPgPreset('formula','(1 + k/n)^n',2.0,45)">Euler (1+k/n)ⁿ</button>
+            <button class="chip" onclick="setPgPreset('formula','k^n / fact(n)',2.5,20)">kⁿ / n!</button>
+            <button class="chip" onclick="setPgPreset('formula','sin(k*n) / n^1.5',1.5,35)">Damped Wave</button>
+            <button class="chip" onclick="setPgPreset('formula','(-1)^n * k^n / n',0.85,30)">Alt Power</button>
+            <button class="chip" onclick="setPgPreset('logistic','',3.75,55)">Chaos (k=3.75)</button>
+          </div>
+        `;
+        bindDial('p-k', v => { p.k = v; renderLab5(); });
+        bindDial('p-n', v => { p.N = v; renderLab5(); });
+      }
+    }
+
+    function setGeoPreset(a, r, N) { Object.assign(state.params.geometric, { a, r, N }); renderControls(); renderLab1(); }
+    function setConvPreset(p) { state.params.convergence.p = p; renderControls(); renderLab2(); }
+    function setPgPreset(mode, expr, k, N) {
+      Object.assign(state.params.playground, { mode, k, N });
+      if (expr) state.params.playground.expr = expr;
+      renderControls(); renderLab5();
+    }
+
+    /* ------------------------------------------------------------------------
+       9. LAB 1: GEOMETRIC SERIES & BOUNCING BALL
+       ------------------------------------------------------------------------ */
+    function renderLab1() {
+      const { a, r, N } = state.params.geometric;
+      const conv = Math.abs(r) < 1;
+      const exactS = conv ? a / (1 - r) : Infinity;
+      let terms = [], sums = [], acc = 0;
+      for (let n = 0; n <= N; n++) {
+        const an = a * Math.pow(r, n);
+        acc += an;
+        terms.push(an);
+        sums.push(acc);
+      }
+      const sN = sums[N], rem = conv ? Math.abs(exactS - sN) : Infinity;
+      const isVN = state.lang === 'vn';
+
+      document.getElementById('telemetry-mount').innerHTML = `
+        <div class="kpi-card"><span class="kpi-label">${isVN?'Trạng thái':'Status'}</span><span class="kpi-val ${conv?'ok':'err'}">${conv?UI[state.lang].conv:UI[state.lang].div}</span></div>
+        <div class="kpi-card"><span class="kpi-label">S_${N}</span><span class="kpi-val acc">${isFinite(sN)?sN.toFixed(4):'∞'}</span></div>
+        <div class="kpi-card"><span class="kpi-label">${isVN?'Tổng S = a/(1−r)':'Exact S = a/(1−r)'}</span><span class="kpi-val">${conv?exactS.toFixed(4):'∞ / DNE'}</span></div>
+        <div class="kpi-card"><span class="kpi-label">|R_${N}|</span><span class="kpi-val">${conv?rem.toFixed(4):'—'}</span></div>
+      `;
+
+      document.getElementById('primary-stage-title').textContent = isVN ? 'Số hạng {aₙ} và Tổng riêng {Sₙ}' : 'Terms {aₙ} & Partial Sums {Sₙ}';
+      document.getElementById('primary-stage-actions').innerHTML = '';
+      document.getElementById('formula-banner-mount').innerHTML = '';
+
+      const st = getComputedStyle(document.documentElement);
+      const col1 = st.getPropertyValue('--p1').trim();
+      const colOk = st.getPropertyValue('--ok').trim();
+      const colErr = st.getPropertyValue('--err').trim();
+      const border = st.getPropertyValue('--border-strong').trim();
+      const muted = st.getPropertyValue('--text-muted').trim();
+
+      const w = 860, h = 320, pL = 52, pR = 24, pT = 24, pB = 30;
+      const allV = [...terms, ...sums, 0, ...(conv ? [exactS] : [])].filter(v => isFinite(v) && Math.abs(v) < 1e4);
+      let minV = Math.min(...allV, -0.5), maxV = Math.max(...allV, 1);
+      if (maxV - minV < 1) { maxV += 0.5; minV -= 0.5; }
+      const pad = (maxV - minV) * 0.12; minV -= pad; maxV += pad;
+      const mx = i => pL + ((i + 0.5) / (N + 1)) * (w - pL - pR);
+      const my = v => pT + (1 - (Math.max(minV, Math.min(maxV, v)) - minV) / (maxV - minV)) * (h - pT - pB);
+      const y0 = my(0);
+
+      let out = `<line x1="${pL}" y1="${y0}" x2="${w-pR}" y2="${y0}" stroke="${border}" stroke-width="1.2" />
+                 <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${h-pB}" stroke="${border}" stroke-width="1.2" />`;
+
+      if (conv) {
+        const yS = my(exactS);
+        out += `<line x1="${pL}" y1="${yS}" x2="${w-pR}" y2="${yS}" stroke="${colOk}" stroke-width="1.5" stroke-dasharray="5 4" />`;
+        out += `<text x="${w-pR-4}" y="${yS-6}" text-anchor="end" fill="${colOk}" font-size="11" font-family="monospace">S = ${exactS.toFixed(3)}</text>`;
+      }
+
+      const bw = Math.max(4, Math.min(16, ((w - pL - pR) / (N + 1)) * 0.45));
+      terms.forEach((t, i) => {
+        if (!isFinite(t)) return;
+        const cx = mx(i), cy = my(t);
+        out += `<rect x="${(cx-bw/2).toFixed(1)}" y="${Math.min(y0,cy).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.abs(cy-y0).toFixed(1)}" fill="${col1}" fill-opacity="0.38" rx="2" />`;
+      });
+
+      const sPts = sums.filter(isFinite).map((s, i) => `${mx(i).toFixed(1)},${my(s).toFixed(1)}`).join(' ');
+      out += `<polyline points="${sPts}" fill="none" stroke="${conv ? colOk : colErr}" stroke-width="2.2" />`;
+      sums.forEach((s, i) => {
+        if (!isFinite(s)) return;
+        out += `<circle cx="${mx(i).toFixed(1)}" cy="${my(s).toFixed(1)}" r="3.8" fill="${conv ? colOk : colErr}" />`;
+      });
+
+      document.getElementById('svg-primary').innerHTML = out;
+
+      // Secondary Stage: Bouncing Ball Trajectory
+      const rPos = Math.min(0.95, Math.abs(r));
+      const distInf = rPos < 1 ? a * (1 + rPos) / (1 - rPos) : Infinity;
+      document.getElementById('secondary-stage-title').textContent = isVN
+        ? `Mô hình Bóng nảy (H = ${a.toFixed(1)}m, |r| = ${rPos.toFixed(2)}) — Tổng quãng đường D = ${isFinite(distInf)?distInf.toFixed(2)+'m':'∞'}`
+        : `Bouncing Ball Model (H = ${a.toFixed(1)}m, |r| = ${rPos.toFixed(2)}) — Total Distance D = ${isFinite(distInf)?distInf.toFixed(2)+'m':'∞'}`;
+      document.getElementById('secondary-stage-actions').innerHTML = '';
+      document.getElementById('secondary-extra-mount').innerHTML = '';
+
+      const h2 = 205, gY = h2 - 24;
+      const myB = y => gY - (y / a) * (h2 - 44);
+      let x = 44, path = `M ${x} ${myB(a)} Q ${x+16} ${myB(a)}, ${x+28} ${gY}`;
+      x += 28;
+      let seg = 110;
+      for (let k = 1; k <= Math.min(N, 14); k++) {
+        const hk = a * Math.pow(rPos, k);
+        const nw = Math.max(14, seg * Math.pow(rPos, 0.42));
+        if (x + nw > w - 24) break;
+        const apex = myB(hk) - (gY - myB(hk)) * 0.85;
+        path += ` Q ${(x + nw/2).toFixed(1)} ${apex.toFixed(1)}, ${(x + nw).toFixed(1)} ${gY}`;
+        x += nw; seg = nw;
+      }
+      document.getElementById('svg-secondary').innerHTML = `
+        <line x1="24" y1="${gY}" x2="${w-24}" y2="${gY}" stroke="${border}" stroke-width="1.5" />
+        <path d="${path}" fill="none" stroke="${col1}" stroke-width="2.2" />
+        <circle cx="44" cy="${myB(a)}" r="5" fill="${colOk}" />
+        <text x="56" y="${myB(a)+4}" fill="${muted}" font-size="11" font-family="monospace">H = ${a.toFixed(1)}m</text>
+      `;
+    }
+
+    /* ------------------------------------------------------------------------
+       10. LAB 2: INTEGRAL TEST & ALTERNATING ERROR BOUNDS
+       ------------------------------------------------------------------------ */
+    function renderLab2() {
+      const { mode, p, N, eps } = state.params.convergence;
+      const isInt = mode === 'integral';
+      const conv = isInt ? p > 1 : p > 0;
+      const isVN = state.lang === 'vn';
+      const st = getComputedStyle(document.documentElement);
+      const col2 = st.getPropertyValue('--p2').trim();
+      const col1 = st.getPropertyValue('--p1').trim();
+      const colWarn = st.getPropertyValue('--warn').trim();
+      const colErr = st.getPropertyValue('--err').trim();
+      const border = st.getPropertyValue('--border-strong').trim();
+
+      const w = 860, h = 320, pL = 50, pR = 24, pT = 22, pB = 30;
+      document.getElementById('primary-stage-actions').innerHTML = '';
+      document.getElementById('secondary-stage-actions').innerHTML = '';
+      document.getElementById('formula-banner-mount').innerHTML = '';
+      document.getElementById('secondary-extra-mount').innerHTML = '';
+
+      if (isInt) {
+        let sN = 0;
+        for (let i = 1; i <= N; i++) sN += Math.pow(i, -p);
+        const lowI = p > 1 ? Math.pow(N + 1, 1 - p) / (p - 1) : Infinity;
+        const highI = p > 1 ? Math.pow(N, 1 - p) / (p - 1) : Infinity;
+        const midEst = conv ? sN + 0.5 * (lowI + highI) : Infinity;
+        const withinEps = conv && highI <= eps;
+
+        document.getElementById('telemetry-mount').innerHTML = `
+          <div class="kpi-card"><span class="kpi-label">${isVN?'Trạng thái':'Status'}</span><span class="kpi-val ${conv?'ok':'err'}">${conv?UI[state.lang].conv:UI[state.lang].div}</span></div>
+          <div class="kpi-card"><span class="kpi-label">S_${N}</span><span class="kpi-val acc">${sN.toFixed(4)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">∫_N^∞ x⁻ᵖ dx</span><span class="kpi-val ${withinEps?'ok':'err'}">${conv?highI.toFixed(5):'∞'}</span></div>
+          <div class="kpi-card"><span class="kpi-label">${isVN?'Ước lượng cải tiến':'Improved Est.'}</span><span class="kpi-val">${conv?midEst.toFixed(5):'∞'}</span></div>
+        `;
+
+        document.getElementById('primary-stage-title').textContent = isVN ? `Tiêu chuẩn tích phân: y = 1/xᵖ (p = ${p.toFixed(2)})` : `Integral Test: y = 1/xᵖ (p = ${p.toFixed(2)})`;
+        const maxX = Math.max(N + 5, 10);
+        const mx = x => pL + ((x - 1) / (maxX - 1)) * (w - pL - pR);
+        const my = y => pT + (1 - Math.min(1.15, y) / 1.15) * (h - pT - pB);
+        const y0 = my(0);
+
+        let curve = [], tailPoly = [`${mx(N).toFixed(1)},${y0.toFixed(1)}`];
+        for (let i = 0; i <= 140; i++) {
+          const x = 1 + (i / 140) * (maxX - 1);
+          curve.push(`${mx(x).toFixed(1)},${my(Math.pow(x, -p)).toFixed(1)}`);
+        }
+        for (let i = 0; i <= 60; i++) {
+          const x = N + (i / 60) * (maxX - N);
+          tailPoly.push(`${mx(x).toFixed(1)},${my(Math.pow(x, -p)).toFixed(1)}`);
+        }
+        tailPoly.push(`${mx(maxX).toFixed(1)},${y0.toFixed(1)}`);
+
+        let rects = '';
+        for (let i = 2; i <= N; i++) {
+          const x1 = mx(i - 1), x2 = mx(i), yT = my(Math.pow(i, -p));
+          rects += `<rect x="${x1.toFixed(1)}" y="${yT.toFixed(1)}" width="${(x2-x1).toFixed(1)}" height="${(y0-yT).toFixed(1)}" fill="${col2}" fill-opacity="0.22" stroke="${col2}" stroke-width="1.2" />`;
+        }
+        document.getElementById('svg-primary').innerHTML = `
+          <polygon points="${tailPoly.join(' ')}" fill="${colErr}" fill-opacity="0.16" />
+          ${rects}
+          <polyline points="${curve.join(' ')}" fill="none" stroke="${col2}" stroke-width="2.3" />
+          <line x1="${pL}" y1="${y0}" x2="${w-pR}" y2="${y0}" stroke="${border}" stroke-width="1.2" />
+          <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${y0}" stroke="${border}" stroke-width="1.2" />
+        `;
+
+        document.getElementById('secondary-stage-title').textContent = isVN ? 'Đoạn chặn tổng chính xác [S_N + ∫_{N+1}^∞, S_N + ∫_N^∞]' : 'Exact Sum Bracket [S_N + ∫_{N+1}^∞, S_N + ∫_N^∞]';
+        const bText = conv
+          ? `[ ${(sN + lowI).toFixed(5)}  ≤  S  ≤  ${(sN + highI).toFixed(5)} ]   (width = ${(highI - lowI).toFixed(5)})`
+          : (isVN ? 'Chuỗi phân kỳ (p ≤ 1) — Tích phân đuôi bằng ∞' : 'Series Diverges (p ≤ 1) — Tail Integral is ∞');
+        document.getElementById('svg-secondary').innerHTML = `
+          <line x1="60" y1="100" x2="${w-60}" y2="100" stroke="${border}" stroke-width="2" />
+          ${conv ? `<rect x="240" y="84" width="380" height="32" rx="8" fill="${col2}" fill-opacity="0.18" stroke="${col2}" stroke-width="2" />` : ''}
+          <text x="${w/2}" y="105" text-anchor="middle" fill="${conv?col2:colErr}" font-size="14" font-family="monospace" font-weight="600">${bText}</text>
+        `;
+      } else {
+        let sums = [], acc = 0;
+        for (let i = 1; i <= N; i++) {
+          acc += (i % 2 === 1 ? 1 : -1) * Math.pow(i, -p);
+          sums.push(acc);
+        }
+        const sN = sums[N - 1], bNext = Math.pow(N + 1, -p);
+        const withinEps = bNext <= eps;
+
+        document.getElementById('telemetry-mount').innerHTML = `
+          <div class="kpi-card"><span class="kpi-label">${isVN?'Trạng thái':'Status'}</span><span class="kpi-val ok">${UI[state.lang].conv}</span></div>
+          <div class="kpi-card"><span class="kpi-label">S_${N}</span><span class="kpi-val acc">${sN.toFixed(5)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">|R_${N}| ≤ b_${N+1}</span><span class="kpi-val ${withinEps?'ok':'err'}">${bNext.toFixed(5)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">${isVN?'Đạt ε?':'Meets ε?'}</span><span class="kpi-val ${withinEps?'ok':'err'}">${withinEps ? '✓ YES' : '✕ NO'}</span></div>
+        `;
+
+        document.getElementById('primary-stage-title').textContent = isVN ? 'Phễu hội tụ tổng riêng chẵn/lẻ (Leibniz)' : 'Even/Odd Partial-Sum Convergence Funnel';
+        const mx = i => pL + (i / Math.max(1, N - 1)) * (w - pL - pR);
+        const my = y => pT + (1 - (y - (-0.05)) / 1.15) * (h - pT - pB);
+        const pts = sums.map((v, i) => `${mx(i).toFixed(1)},${my(v).toFixed(1)}`).join(' ');
+        document.getElementById('svg-primary').innerHTML = `
+          <line x1="${pL}" y1="${my(0)}" x2="${w-pR}" y2="${my(0)}" stroke="${border}" stroke-width="1" />
+          <polyline points="${pts}" fill="none" stroke="${col2}" stroke-width="2.2" />
+          ${sums.map((v, i) => `<circle cx="${mx(i).toFixed(1)}" cy="${my(v).toFixed(1)}" r="4" fill="${i%2===0?col2:col1}" />`).join('')}
+        `;
+
+        document.getElementById('secondary-stage-title').textContent = isVN ? 'Bước nhảy zíc-zắc trên trục số (+b₁, −b₂, +b₃, …)' : '1D Number-Line Arrow Walk (+b₁, −b₂, +b₃, …)';
+        const mxL = v => 50 + (v / 1.1) * (w - 100);
+        let arcs = '', prev = 0;
+        for (let i = 0; i < Math.min(N, 8); i++) {
+          const x1 = mxL(prev), x2 = mxL(sums[i]), yA = 140 - (8 - i) * 14;
+          arcs += `<path d="M ${x1.toFixed(1)} 160 Q ${((x1+x2)/2).toFixed(1)} ${yA}, ${x2.toFixed(1)} 160" fill="none" stroke="${i%2===0?col2:col1}" stroke-width="2" />`;
+          prev = sums[i];
+        }
+        document.getElementById('svg-secondary').innerHTML = `
+          <line x1="40" y1="160" x2="${w-40}" y2="160" stroke="${border}" stroke-width="1.5" />
+          ${arcs}
+          <circle cx="${mxL(sN)}" cy="160" r="5.5" fill="${colWarn}" />
+        `;
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       11. LAB 3: TAYLOR POLYNOMIAL OSCULATION & REMAINDER
+       ------------------------------------------------------------------------ */
+    function evalTaylorFn(fn, x) {
+      if (fn === 'sin') return Math.sin(x);
+      if (fn === 'cos') return Math.cos(x);
+      if (fn === 'exp') return Math.exp(x);
+      if (fn === 'ln') return x > -1 ? Math.log(1 + x) : NaN;
+      if (fn === 'geom') return Math.abs(1 - x) > 0.02 ? 1 / (1 - x) : NaN;
+      return Math.atan(x);
+    }
+
+    function taylorDeriv(fn, k, a) {
+      if (fn === 'sin') return Math.sin(a + k * Math.PI / 2);
+      if (fn === 'cos') return Math.cos(a + k * Math.PI / 2);
+      if (fn === 'exp') return Math.exp(a);
+      if (fn === 'ln') return k === 0 ? Math.log(1 + a) : Math.pow(-1, k - 1) * safeFact(k - 1) / Math.pow(1 + a, k);
+      if (fn === 'geom') return safeFact(k) / Math.pow(1 - a, k + 1);
+      if (k === 0) return Math.atan(a);
+      const r = Math.sqrt(1 + a * a), phi = Math.atan2(1, a);
+      return Math.pow(-1, k - 1) * safeFact(k - 1) * Math.sin(k * phi) / Math.pow(r, k);
+    }
+
+    function evalTaylorPoly(fn, n, a, x) {
+      let s = 0, p = 1;
+      for (let k = 0; k <= n; k++) {
+        s += (taylorDeriv(fn, k, a) / safeFact(k)) * p;
+        p *= (x - a);
+      }
+      return s;
+    }
+
+    function renderLab3() {
+      const { fn, n, a, x0, eps } = state.params.taylor;
+      const fx0 = evalTaylorFn(fn, x0), tx0 = evalTaylorPoly(fn, n, a, x0);
+      const err0 = Math.abs(fx0 - tx0);
+      const R = fn === 'ln' ? (1 + a) : (fn === 'geom' ? (1 - a) : (fn === 'atan' ? Math.sqrt(1 + a * a) : Infinity));
+      const isVN = state.lang === 'vn';
+
+      let M = 0;
+      for (let i = 0; i <= 20; i++) {
+        const v = Math.abs(taylorDeriv(fn, n + 1, a + (i / 20) * (x0 - a)));
+        if (isFinite(v) && v > M) M = v;
+      }
+      const bound0 = (M / safeFact(n + 1)) * Math.pow(Math.abs(x0 - a), n + 1);
+
+      document.getElementById('telemetry-mount').innerHTML = `
+        <div class="kpi-card"><span class="kpi-label">f(x₀)</span><span class="kpi-val">${isFinite(fx0)?fx0.toFixed(5):'—'}</span></div>
+        <div class="kpi-card"><span class="kpi-label">T_${n}(x₀)</span><span class="kpi-val acc">${isFinite(tx0)?tx0.toFixed(5):'—'}</span></div>
+        <div class="kpi-card"><span class="kpi-label">|R_${n}(x₀)|</span><span class="kpi-val ${err0<eps?'ok':'err'}">${isFinite(err0)?err0.toExponential(2):'—'}</span></div>
+        <div class="kpi-card"><span class="kpi-label">${isVN?'Chặn Taylor':'Taylor Bound'}</span><span class="kpi-val">${isFinite(bound0)?bound0.toExponential(2):'—'}</span></div>
+      `;
+
+      let terms = [];
+      for (let k = 0; k <= Math.min(n, 5); k++) {
+        const c = taylorDeriv(fn, k, a) / safeFact(k);
+        if (Math.abs(c) < 1e-4) continue;
+        const xStr = k === 0 ? '' : (Math.abs(a) < 1e-4 ? (k === 1 ? 'x' : `x^${k}`) : (k === 1 ? `(x-${a.toFixed(1)})` : `(x-${a.toFixed(1)})^${k}`));
+        terms.push(`${c.toFixed(2)}${xStr}`);
+      }
+      const banner = document.getElementById('formula-banner-mount');
+      banner.innerHTML = `<div class="formula-banner">$T_{${n}}(x) \\approx ${(terms.join(' + ').replace(/\+ -/g, '- ') || '0')}${n > 5 ? ' + \\cdots' : ''}$</div>`;
+      renderMath(banner);
+
+      const st = getComputedStyle(document.documentElement);
+      const col3 = st.getPropertyValue('--p3').trim();
+      const colOk = st.getPropertyValue('--ok').trim();
+      const colErr = st.getPropertyValue('--err').trim();
+      const border = st.getPropertyValue('--border-strong').trim();
+      const muted = st.getPropertyValue('--text-muted').trim();
+
+      document.getElementById('primary-stage-title').textContent = isVN ? 'Đồ thị f(x) vs Tₙ(x) (Kéo trực tiếp a hoặc x₀)' : 'Graph of f(x) vs Tₙ(x) (Drag a or x₀ directly)';
+      document.getElementById('primary-stage-actions').innerHTML = '';
+      document.getElementById('secondary-stage-actions').innerHTML = '';
+      document.getElementById('secondary-extra-mount').innerHTML = '';
+
+      const w = 860, h = 320, pL = 44, pR = 20, pT = 18, pB = 26;
+      const xMin = -4, xMax = 4, yMin = -3, yMax = 3;
+      const mx = x => pL + ((x - xMin) / (xMax - xMin)) * (w - pL - pR);
+      const my = y => pT + (1 - (Math.max(yMin - 0.5, Math.min(yMax + 0.5, y)) - yMin) / (yMax - yMin)) * (h - pT - pB);
+
+      let fPts = [], tPts = [];
+      for (let i = 0; i <= 200; i++) {
+        const x = xMin + (i / 200) * (xMax - xMin);
+        const fv = evalTaylorFn(fn, x), tv = evalTaylorPoly(fn, n, a, x);
+        if (isFinite(fv) && Math.abs(fv) < 5) fPts.push(`${mx(x).toFixed(1)},${my(fv).toFixed(1)}`);
+        if (isFinite(tv) && Math.abs(tv) < 5) tPts.push(`${mx(x).toFixed(1)},${my(tv).toFixed(1)}`);
+      }
+
+      let rShade = '';
+      if (isFinite(R)) {
+        const rx1 = Math.max(pL, mx(a - R)), rx2 = Math.min(w - pR, mx(a + R));
+        rShade = `<rect x="${rx1}" y="${pT}" width="${Math.max(0, rx2 - rx1)}" height="${h - pT - pB}" fill="${col3}" fill-opacity="0.09" />`;
+      }
+
+      const svgP = document.getElementById('svg-primary');
+      svgP.innerHTML = `
+        ${rShade}
+        <line x1="${pL}" y1="${my(0)}" x2="${w-pR}" y2="${my(0)}" stroke="${border}" stroke-width="1" />
+        <line x1="${mx(0)}" y1="${pT}" x2="${mx(0)}" y2="${h-pB}" stroke="${border}" stroke-width="1" />
+        <polyline points="${fPts.join(' ')}" fill="none" stroke="${muted}" stroke-width="1.8" stroke-dasharray="4 3" />
+        <polyline points="${tPts.join(' ')}" fill="none" stroke="${col3}" stroke-width="2.4" />
+        ${isFinite(fx0) ? `<line x1="${mx(x0)}" y1="${my(fx0)}" x2="${mx(x0)}" y2="${my(tx0)}" stroke="${colErr}" stroke-width="2.4" />
+                           <circle id="drag-x0" cx="${mx(x0)}" cy="${my(tx0)}" r="6" fill="${colErr}" style="cursor:ew-resize" />` : ''}
+        <circle id="drag-a" cx="${mx(a)}" cy="${my(evalTaylorFn(fn, a))}" r="6.5" fill="${colOk}" stroke="var(--bg-surface)" stroke-width="1.5" style="cursor:ew-resize" />
+      `;
+
+      const bindSvgDrag = (elId, key) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.onpointerdown = e => {
+          e.stopPropagation();
+          el.setPointerCapture(e.pointerId);
+          el.onpointermove = ev => {
+            const rect = svgP.getBoundingClientRect();
+            const sx = ((ev.clientX - rect.left) / rect.width) * w;
+            let val = xMin + ((sx - pL) / (w - pL - pR)) * (xMax - xMin);
+            val = Math.max(-3.5, Math.min(3.5, Math.round(val * 20) / 20));
+            if (key === 'a' && fn === 'ln') val = Math.max(-0.6, val);
+            if (key === 'a' && fn === 'geom') val = Math.min(0.6, val);
+            state.params.taylor[key] = val;
+            renderLab3();
+          };
+          el.onpointerup = () => { el.onpointermove = null; renderControls(); };
+        };
+      };
+      bindSvgDrag('drag-a', 'a');
+      bindSvgDrag('drag-x0', 'x0');
+
+      document.getElementById('secondary-stage-title').textContent = isVN ? `Đồ thị sai số |R_${n}(x)| so với ngưỡng ε = ${eps.toFixed(3)}` : `Error Curve |R_${n}(x)| vs Threshold ε = ${eps.toFixed(3)}`;
+      const h2 = 205, eMax = Math.max(eps * 3, 0.5);
+      const my2 = y => pT + (1 - Math.min(eMax, y) / eMax) * (h2 - pT - pB);
+      let ePts = [];
+      for (let i = 0; i <= 160; i++) {
+        const x = xMin + (i / 160) * (xMax - xMin);
+        const fv = evalTaylorFn(fn, x);
+        if (isFinite(fv)) ePts.push(`${mx(x).toFixed(1)},${my2(Math.abs(fv - evalTaylorPoly(fn, n, a, x))).toFixed(1)}`);
+      }
+      document.getElementById('svg-secondary').innerHTML = `
+        <rect x="${pL}" y="${my2(eps)}" width="${w-pL-pR}" height="${h2-pB-my2(eps)}" fill="${colOk}" fill-opacity="0.10" />
+        <line x1="${pL}" y1="${my2(eps)}" x2="${w-pR}" y2="${my2(eps)}" stroke="${colOk}" stroke-width="1.4" stroke-dasharray="4 3" />
+        <polyline points="${ePts.join(' ')}" fill="none" stroke="${colErr}" stroke-width="2" />
+        <line x1="${pL}" y1="${h2-pB}" x2="${w-pR}" y2="${h2-pB}" stroke="${border}" stroke-width="1" />
+      `;
+    }
+
+    /* ------------------------------------------------------------------------
+       12. LAB 4: FOURIER WAVE, PARSEVAL SPECTRUM & GIBBS MICROSCOPE
+       ------------------------------------------------------------------------ */
+    function getFourierCoeffs(wave, N) {
+      let a0 = 0, a = [], b = [], exactE = 1;
+      if (wave === 'square') {
+        exactE = 2;
+        for (let n = 1; n <= N; n++) { a[n] = 0; b[n] = n % 2 === 1 ? 4 / (Math.PI * n) : 0; }
+      } else if (wave === 'sawtooth') {
+        exactE = 2 * Math.PI * Math.PI / 3;
+        for (let n = 1; n <= N; n++) { a[n] = 0; b[n] = 2 * Math.pow(-1, n + 1) / n; }
+      } else if (wave === 'triangle') {
+        a0 = Math.PI; exactE = 2 * Math.PI * Math.PI / 3;
+        for (let n = 1; n <= N; n++) { a[n] = n % 2 === 1 ? -4 / (Math.PI * n * n) : 0; b[n] = 0; }
+      } else if (wave === 'rectified') {
+        a0 = 4 / Math.PI; exactE = 1;
+        for (let n = 1; n <= N; n++) { a[n] = n % 2 === 0 ? -4 / (Math.PI * (n * n - 1)) : 0; b[n] = 0; }
+      } else {
+        const c = state.params.fourier.custom;
+        exactE = c.reduce((s, v) => s + v * v, 0) || 1;
+        for (let n = 1; n <= N; n++) { a[n] = 0; b[n] = c[n - 1] || 0; }
+      }
+      return { a0, a, b, exactE };
+    }
+
+    function computeFourierEnergyPct(wave, N) {
+      const { a0, a, b, exactE } = getFourierCoeffs(wave, N);
+      let cap = (a0 * a0) / 2;
+      for (let n = 1; n <= N; n++) cap += a[n] * a[n] + b[n] * b[n];
+      return Math.min(100, (cap / exactE) * 100);
+    }
+
+    function renderLab4() {
+      const { wave, N, L, zoom } = state.params.fourier;
+      const { a0, a, b } = getFourierCoeffs(wave, N);
+      const pct = computeFourierEnergyPct(wave, N);
+      const isZoom = zoom === 'gibbs';
+      const isVN = state.lang === 'vn';
+
+      const evalS = x => {
+        const u = (Math.PI * x) / L;
+        let s = a0 / 2;
+        for (let n = 1; n <= N; n++) s += a[n] * Math.cos(n * u) + b[n] * Math.sin(n * u);
+        return s;
+      };
+
+      let peakY = 0;
+      for (let i = 1; i <= 120; i++) peakY = Math.max(peakY, evalS((i / 120) * (L * 0.4)));
+      const overshoot = wave === 'square' ? ((peakY - 1) / 2) * 100 : 0;
+
+      document.getElementById('telemetry-mount').innerHTML = `
+        <div class="kpi-card"><span class="kpi-label">${isVN?'Họa âm N':'Harmonics N'}</span><span class="kpi-val acc">${N}</span></div>
+        <div class="kpi-card"><span class="kpi-label">${isVN?'Năng lượng Parseval':'Parseval Energy'}</span><span class="kpi-val ok">${pct.toFixed(2)}%</span></div>
+        <div class="kpi-card"><span class="kpi-label">${isVN?'Vọt lố Gibbs':'Gibbs Overshoot'}</span><span class="kpi-val ${wave==='square'?'err':'ok'}">${wave==='square'?`+${overshoot.toFixed(2)}%`:'0%'}</span></div>
+        <div class="kpi-card"><span class="kpi-label">${isVN?'Chu kỳ 2L':'Period 2L'}</span><span class="kpi-val">${(2*L).toFixed(2)}</span></div>
+      `;
+
+      document.getElementById('primary-stage-title').textContent = isZoom
+        ? (isVN ? 'Kính hiển vi Hiện tượng Gibbs (Quanh x = 0)' : 'Gibbs Phenomenon Microscope (Zoom near x = 0)')
+        : (isVN ? 'Tổng riêng Fourier Sₙ(x) trên [−2L, 2L]' : 'Fourier Partial Sum Sₙ(x) on [−2L, 2L]');
+      document.getElementById('primary-stage-actions').innerHTML = '';
+      document.getElementById('secondary-stage-actions').innerHTML = '';
+      document.getElementById('formula-banner-mount').innerHTML = '';
+
+      const st = getComputedStyle(document.documentElement);
+      const col4 = st.getPropertyValue('--p4').trim();
+      const colOk = st.getPropertyValue('--ok').trim();
+      const colErr = st.getPropertyValue('--err').trim();
+      const border = st.getPropertyValue('--border-strong').trim();
+      const muted = st.getPropertyValue('--text-muted').trim();
+
+      const w = 860, h = 320, pL = 44, pR = 24, pT = 20, pB = 28;
+      const xMin = isZoom ? -L * 0.25 : -2 * L, xMax = isZoom ? L * 0.25 : 2 * L;
+      const yMax = (wave === 'sawtooth' || wave === 'triangle') ? 3.8 : 1.5;
+      const yMin = (wave === 'triangle' || wave === 'rectified') ? -0.3 : -yMax;
+      const mx = x => pL + ((x - xMin) / (xMax - xMin)) * (w - pL - pR);
+      const my = y => pT + (1 - (Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * (h - pT - pB);
+
+      let sPts = [], tPts = [];
+      for (let i = 0; i <= 280; i++) {
+        const x = xMin + (i / 280) * (xMax - xMin);
+        sPts.push(`${mx(x).toFixed(1)},${my(evalS(x)).toFixed(1)}`);
+        const u = ((Math.PI * x / L + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+        const tv = wave === 'square' ? (u >= 0 ? 1 : -1) : (wave === 'sawtooth' ? u : (wave === 'triangle' ? Math.abs(u) : (wave === 'rectified' ? Math.abs(Math.sin(u)) : 0)));
+        if (wave !== 'custom') tPts.push(`${mx(x).toFixed(1)},${my(tv).toFixed(1)}`);
+      }
+
+      document.getElementById('svg-primary').innerHTML = `
+        <line x1="${pL}" y1="${my(0)}" x2="${w-pR}" y2="${my(0)}" stroke="${border}" stroke-width="1.2" />
+        <line x1="${mx(0)}" y1="${pT}" x2="${mx(0)}" y2="${h-pB}" stroke="${border}" stroke-width="1.2" />
+        ${wave==='square' ? `<line x1="${pL}" y1="${my(1.179)}" x2="${w-pR}" y2="${my(1.179)}" stroke="${colErr}" stroke-width="1.3" stroke-dasharray="5 4" />` : ''}
+        ${tPts.length ? `<polyline points="${tPts.join(' ')}" fill="none" stroke="${muted}" stroke-width="1.4" stroke-dasharray="4 3" />` : ''}
+        <polyline points="${sPts.join(' ')}" fill="none" stroke="${col4}" stroke-width="2.3" />
+        ${wave==='square' ? `<circle cx="${mx(0)}" cy="${my(0)}" r="4.5" fill="${colOk}" />` : ''}
+      `;
+
+      document.getElementById('secondary-stage-title').textContent = isVN ? 'Phổ biên độ họa âm & Năng lượng Parseval' : 'Harmonic Magnitude Spectrum & Parseval Energy';
+      const maxB = Math.min(N, 16);
+      const mags = [Math.abs(a0 / 2)];
+      for (let n = 1; n <= maxB; n++) mags.push(Math.sqrt(a[n]*a[n] + b[n]*b[n]));
+      const mMax = Math.max(...mags, 0.5);
+      let bars = `<line x1="36" y1="175" x2="836" y2="175" stroke="${border}" stroke-width="1" />`;
+      const bw = Math.min(34, (780 / (maxB + 1)) * 0.6);
+      mags.forEach((m, i) => {
+        const bx = 46 + (i / (maxB + 1)) * 780, bh = (m / mMax) * 145;
+        bars += `<rect x="${bx.toFixed(1)}" y="${(175-bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col4}" fill-opacity="0.8" />`;
+        bars += `<text x="${(bx+bw/2).toFixed(1)}" y="192" text-anchor="middle" fill="${muted}" font-size="10.5" font-family="monospace">${i}</text>`;
+      });
+      document.getElementById('svg-secondary').innerHTML = bars;
+      document.getElementById('secondary-extra-mount').innerHTML = `
+        <div class="parseval-wrap">
+          <div style="display:flex; justify-content:space-between;">
+            <span>${isVN?'Năng lượng Parseval':'Parseval Energy Captured'}</span>
+            <strong style="font-family:var(--font-mono); color:var(--p4)">${pct.toFixed(2)}%</strong>
+          </div>
+          <div class="parseval-track"><div class="parseval-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        </div>
+      `;
+    }
+
+    /* ------------------------------------------------------------------------
+       13. LAB 5: CUSTOM FORMULA & LOGISTIC CHAOS PLAYGROUND
+       ------------------------------------------------------------------------ */
+    function renderLab5() {
+      const { mode, expr, k, N, p0 } = state.params.playground;
+      const isVN = state.lang === 'vn';
+      const st = getComputedStyle(document.documentElement);
+      const col5 = st.getPropertyValue('--p5').trim();
+      const colOk = st.getPropertyValue('--ok').trim();
+      const border = st.getPropertyValue('--border-strong').trim();
+      const muted = st.getPropertyValue('--text-muted').trim();
+
+      document.getElementById('primary-stage-actions').innerHTML = '';
+      document.getElementById('secondary-stage-actions').innerHTML = '';
+      document.getElementById('formula-banner-mount').innerHTML = '';
+      document.getElementById('secondary-extra-mount').innerHTML = '';
+
+      const w = 860, h = 320, pL = 50, pR = 24, pT = 22, pB = 30;
+
+      if (mode === 'formula') {
+        let terms = [], sums = [], acc = 0, valid = true;
+        for (let n = 1; n <= N; n++) {
+          const v = evalMathExpr(expr, { n, k });
+          if (!isFinite(v)) { valid = false; break; }
+          acc += v;
+          terms.push(v);
+          sums.push(acc);
+        }
+        const lastA = terms[terms.length - 1], prevA = terms[terms.length - 2];
+        const empRatio = (prevA && Math.abs(prevA) > 1e-12) ? Math.abs(lastA / prevA) : NaN;
+
+        document.getElementById('telemetry-mount').innerHTML = `
+          <div class="kpi-card"><span class="kpi-label">a_${N}</span><span class="kpi-val acc">${valid?lastA.toFixed(4):'Invalid'}</span></div>
+          <div class="kpi-card"><span class="kpi-label">S_${N}</span><span class="kpi-val">${valid?sums[sums.length-1].toFixed(4):'—'}</span></div>
+          <div class="kpi-card"><span class="kpi-label">|a_N / a_{N-1}|</span><span class="kpi-val ${empRatio<1?'ok':'err'}">${isFinite(empRatio)?empRatio.toFixed(4):'—'}</span></div>
+          <div class="kpi-card"><span class="kpi-label">k</span><span class="kpi-val">${k.toFixed(2)}</span></div>
+        `;
+
+        document.getElementById('primary-stage-title').textContent = isVN ? `Dãy số {aₙ} = ${expr}` : `Sequence {aₙ} = ${expr}`;
+        if (!valid || terms.length === 0) {
+          document.getElementById('svg-primary').innerHTML = `<text x="${w/2}" y="${h/2}" text-anchor="middle" fill="${col5}" font-size="14">Check formula syntax (use n, k, sin, cos, exp, ln, sqrt, fact)</text>`;
+          document.getElementById('svg-secondary').innerHTML = '';
+          return;
+        }
+        const minA = Math.min(...terms, 0), maxA = Math.max(...terms, 0.5);
+        const mx = i => pL + (i / Math.max(1, terms.length - 1)) * (w - pL - pR);
+        const my = v => pT + (1 - (v - minA) / Math.max(1e-6, maxA - minA)) * (h - pT - pB);
+        document.getElementById('svg-primary').innerHTML = `
+          <line x1="${pL}" y1="${my(0)}" x2="${w-pR}" y2="${my(0)}" stroke="${border}" stroke-width="1" />
+          ${terms.map((v, i) => `<line x1="${mx(i).toFixed(1)}" y1="${my(0).toFixed(1)}" x2="${mx(i).toFixed(1)}" y2="${my(v).toFixed(1)}" stroke="${col5}" stroke-width="1.6" opacity="0.45" />
+                                 <circle cx="${mx(i).toFixed(1)}" cy="${my(v).toFixed(1)}" r="3.5" fill="${col5}" />`).join('')}
+        `;
+
+        document.getElementById('secondary-stage-title').textContent = isVN ? 'Tổng riêng tích lũy {Sₙ}' : 'Cumulative Partial Sums {Sₙ}';
+        const h2 = 205, minS = Math.min(...sums, 0), maxS = Math.max(...sums, 0.5);
+        const myS = v => pT + (1 - (v - minS) / Math.max(1e-6, maxS - minS)) * (h2 - pT - pB);
+        const sPts = sums.map((v, i) => `${mx(i).toFixed(1)},${myS(v).toFixed(1)}`).join(' ');
+        document.getElementById('svg-secondary').innerHTML = `
+          <line x1="${pL}" y1="${myS(0)}" x2="${w-pR}" y2="${myS(0)}" stroke="${border}" stroke-width="1" />
+          <polyline points="${sPts}" fill="none" stroke="${colOk}" stroke-width="2.2" />
+        `;
+      } else {
+        let seq = [p0];
+        for (let i = 1; i <= N; i++) {
+          const prev = seq[i - 1];
+          seq.push(k * prev * (1 - prev));
+        }
+        const regime = k < 1 ? (isVN?'Tuyệt chủng (→0)':'Extinction (→0)')
+          : (k <= 3 ? (isVN?'Hội tụ ổn định':'Stable Fixed Point')
+          : (k <= 3.449 ? (isVN?'Chu kỳ 2 ổn định':'Stable 2-Cycle')
+          : (k <= 3.57 ? (isVN?'Nhân đôi chu kỳ':'Period Doubling') : (isVN?'Hỗn loạn xác định!':'Deterministic Chaos!'))));
+
+        document.getElementById('telemetry-mount').innerHTML = `
+          <div class="kpi-card"><span class="kpi-label">k</span><span class="kpi-val acc">${k.toFixed(2)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">p₀</span><span class="kpi-val">${p0.toFixed(2)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">p_${N}</span><span class="kpi-val">${seq[N].toFixed(4)}</span></div>
+          <div class="kpi-card"><span class="kpi-label">${isVN?'Trạng thái':'Regime'}</span><span class="kpi-val ${k>3.57?'err':'ok'}">${regime}</span></div>
+        `;
+
+        document.getElementById('primary-stage-title').textContent = isVN ? 'Chuỗi thời gian pₙ (Stewart 11.1 Lab)' : 'Time Series pₙ vs n (Stewart 11.1 Lab)';
+        const mx = i => pL + (i / N) * (w - pL - pR);
+        const my = v => pT + (1 - Math.max(0, Math.min(1, v))) * (h - pT - pB);
+        const pts = seq.map((v, i) => `${mx(i).toFixed(1)},${my(v).toFixed(1)}`).join(' ');
+        document.getElementById('svg-primary').innerHTML = `
+          <line x1="${pL}" y1="${my(0)}" x2="${w-pR}" y2="${my(0)}" stroke="${border}" stroke-width="1" />
+          <polyline points="${pts}" fill="none" stroke="${col5}" stroke-width="2" />
+          ${seq.map((v, i) => `<circle cx="${mx(i).toFixed(1)}" cy="${my(v).toFixed(1)}" r="2.8" fill="${col5}" />`).join('')}
+        `;
+
+        document.getElementById('secondary-stage-title').textContent = isVN ? 'Sơ đồ mạng nhện: y = k x(1 − x) và y = x' : 'Cobweb Diagram: y = k x(1 − x) & y = x';
+        const h2 = 205, size = 165, ox = (w - size) / 2, oy = 20;
+        const cx = x => ox + x * size, cy = y => oy + (1 - y) * size;
+        let para = [];
+        for (let i = 0; i <= 60; i++) {
+          const x = i / 60;
+          para.push(`${cx(x).toFixed(1)},${cy(Math.min(1, k * x * (1 - x))).toFixed(1)}`);
+        }
+        let cob = `${cx(seq[0]).toFixed(1)},${cy(0).toFixed(1)}`;
+        for (let i = 0; i < Math.min(N, 35); i++) {
+          cob += ` ${cx(seq[i]).toFixed(1)},${cy(seq[i+1]).toFixed(1)} ${cx(seq[i+1]).toFixed(1)},${cy(seq[i+1]).toFixed(1)}`;
+        }
+        document.getElementById('svg-secondary').innerHTML = `
+          <rect x="${ox}" y="${oy}" width="${size}" height="${size}" fill="none" stroke="${border}" stroke-width="1" />
+          <line x1="${cx(0)}" y1="${cy(0)}" x2="${cx(1)}" y2="${cy(1)}" stroke="${muted}" stroke-width="1.2" stroke-dasharray="4 3" />
+          <polyline points="${para.join(' ')}" fill="none" stroke="${colOk}" stroke-width="2" />
+          <polyline points="${cob}" fill="none" stroke="${col5}" stroke-width="1.3" opacity="0.85" />
+        `;
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       14. TRANSPORT (PLAY/PAUSE/STEP/RESET) & LAB NAVIGATION
+       ------------------------------------------------------------------------ */
+    function stopAnim() {
+      if (state.animTimer) { clearInterval(state.animTimer); state.animTimer = null; }
+      const b = document.getElementById('play-btn');
+      if (b) b.textContent = UI[state.lang].btnPlay;
+    }
+
+    function togglePlay() {
+      if (state.animTimer) { stopAnim(); return; }
+      const b = document.getElementById('play-btn');
+      if (b) b.textContent = UI[state.lang].btnPause;
+      state.animTimer = setInterval(() => {
+        if (state.activeLab === 'geometric') {
+          state.params.geometric.N = state.params.geometric.N >= 35 ? 1 : state.params.geometric.N + 1;
+          renderControls(); renderLab1();
+        } else if (state.activeLab === 'taylor') {
+          state.params.taylor.n = state.params.taylor.n >= 11 ? 0 : state.params.taylor.n + 1;
+          renderControls(); renderLab3();
+        } else if (state.activeLab === 'fourier') {
+          state.params.fourier.N = state.params.fourier.N >= 35 ? 1 : state.params.fourier.N + 2;
+          renderControls(); renderLab4();
+        }
+      }, 360);
+    }
+
+    function stepN() {
+      stopAnim();
+      if (state.activeLab === 'geometric') { state.params.geometric.N = Math.min(35, state.params.geometric.N + 1); renderControls(); renderLab1(); }
+      if (state.activeLab === 'taylor') { state.params.taylor.n = Math.min(11, state.params.taylor.n + 1); renderControls(); renderLab3(); }
+    }
+
+    function resetLab() {
+      stopAnim();
+      if (state.activeLab === 'geometric') state.params.geometric = { a: 4.0, r: 0.65, N: 12, view: 'series' };
+      if (state.activeLab === 'taylor') state.params.taylor = { fn: 'sin', n: 3, a: 0.0, x0: 1.0, eps: 0.05 };
+      if (state.activeLab === 'fourier') state.params.fourier = { wave: 'square', N: 5, L: 3.14, zoom: 'full', custom: [1.0, 0.0, 0.35, 0.0, 0.2, 0.0] };
+      renderControls(); renderActiveLab();
+    }
+
+    function selectLab(labKey, syncUrl = true) {
+      if (!LAB_META[labKey]) return;
+      stopAnim();
+      state.activeLab = labKey;
+      state.challengeIdx = 0;
+      state.cardFlipped = false;
+      document.documentElement.style.setProperty('--lab-col', LAB_META[labKey].col);
+      document.querySelectorAll('.lab-tab-pill').forEach(b => b.classList.toggle('active', b.dataset.lab === labKey));
+      if (syncUrl) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('lab', labKey);
+          url.searchParams.set('lang', state.lang);
+          window.history.replaceState(null, '', url.toString());
+        } catch (err) { /* ignore under file:// */ }
+      }
+      renderConceptCard();
+      renderControls();
+      renderChallenges();
+      renderActiveLab();
+    }
+
+    function renderActiveLab() {
+      if (state.activeLab === 'geometric') renderLab1();
+      if (state.activeLab === 'convergence') renderLab2();
+      if (state.activeLab === 'taylor') renderLab3();
+      if (state.activeLab === 'fourier') renderLab4();
+      if (state.activeLab === 'playground') renderLab5();
+    }
+
+    /* ------------------------------------------------------------------------
+       15. OUTBOUND NAV LINKS, THEME, LANGUAGE, EMBED SYNC & SHORTCUTS
+       ------------------------------------------------------------------------ */
+    function updateNavLinksAndTips() {
+      const L = state.lang;
+      const S = UI[L];
+
+      const map = [
+        { id: 'nav-master', href: buildHref('index.html', { lang: L }), tip: S.tipMap, lang: L },
+        { id: 'nav-p1', href: buildHref('part1.html', { lang: L }), tip: S.tipP1, lang: L },
+        { id: 'nav-p2', href: buildHref('part2.html', { lang: L }), tip: S.tipP2, lang: L },
+        { id: 'nav-p3', href: buildHref('part3.html', { lang: L }), tip: S.tipP3, lang: L },
+        { id: 'nav-p4', href: buildHref('part4.html', { lang: L }), tip: S.tipP4, lang: L }
+      ];
+      map.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        el.href = item.href;
+        el.setAttribute('data-tip', item.tip);
+        el.setAttribute('data-tip-lang', item.lang);
+      });
+
+      document.getElementById('btn-embed').setAttribute('data-tip', S.tipEmbed);
+      document.getElementById('btn-theme').setAttribute('data-tip', S.tipTheme);
+    }
+
+    function setGlobalLang(lang) {
+      state.lang = lang;
+      localStorage.setItem('ch11_lang', lang);
+      document.documentElement.lang = lang === 'vn' ? 'vi' : 'en';
+      document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-lang-vn').classList.toggle('active', lang === 'vn');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        if (UI[lang][el.dataset.i18n]) el.textContent = UI[lang][el.dataset.i18n];
+      });
+      updateNavLinksAndTips();
+      renderConceptCard();
+      renderControls();
+      renderChallenges();
+      renderActiveLab();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      localStorage.setItem('ch11_theme', state.theme);
+      applyTheme();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('theme-icon').textContent = state.theme === 'light' ? '☾' : '☀';
+      renderActiveLab();
+    }
+
+    function copyEmbedUrl() {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const url = `${base}?lab=${state.activeLab}&lang=${state.lang}&embed=1`;
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const t = document.getElementById('toast');
+      t.textContent = UI[state.lang].copied;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function renderMath(el) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+          throwOnError: false
+        });
+      }
+    }
+
+    // Cross-tab & iframe modal sync
+    window.addEventListener('storage', e => {
+      if (e.key === 'ch11_theme' && e.newValue) { state.theme = e.newValue; applyTheme(); }
+      if (e.key === 'ch11_lang' && e.newValue && e.newValue !== state.lang) { setGlobalLang(e.newValue); }
+    });
+    window.addEventListener('message', e => {
+      if (e.data && e.data.type === 'ch11_sync') {
+        if (e.data.theme) { state.theme = e.data.theme; applyTheme(); }
+        if (e.data.lang) { setGlobalLang(e.data.lang); }
+        if (e.data.lab && LAB_META[e.data.lab]) { selectLab(e.data.lab, false); }
+      }
+    });
+
+    // Keyboard shortcuts matching index & part1–part4
+    document.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+      const k = e.key.toLowerCase();
+      if (k === 'l') setGlobalLang(state.lang === 'en' ? 'vn' : 'en');
+      if (k === 't') toggleTheme();
+      if (k === 'f') {
+        const card = document.getElementById('concept-flip-card');
+        if (card) { state.cardFlipped = !state.cardFlipped; card.classList.toggle('is-flipped'); }
+      }
+    });
+
+    // Init from URL params (?lab=...&lang=...&embed=1)
+    window.addEventListener('load', () => {
+      const qs = new URLSearchParams(window.location.search);
+      if (qs.get('embed') === '1') document.body.classList.add('embed-mode');
+
+      applyTheme();
+      setGlobalLang(state.lang);
+      selectLab(state.activeLab, false);
+      setTimeout(() => renderMath(document.body), 250);
+    });
+  </script>
+</body>
+</html>
