@@ -17,7 +17,7 @@
 
   <style>
     /* ==========================================================================
-       1. COMPOSABLE DESIGN SYSTEM TOKENS (Consistent with index.html)
+       1. COMPOSABLE DESIGN SYSTEM TOKENS (Consistent with index.html & lab)
        ========================================================================== */
     :root {
       --bg-canvas: #f8fafc;
@@ -33,6 +33,10 @@
       /* Part I Primary Accent: Refined Blue / Indigo */
       --accent-primary: #2563eb;
       --accent-primary-soft: rgba(37, 99, 235, 0.10);
+
+      /* Practical Lab Accent */
+      --accent-lab: #e11d48;
+      --accent-lab-soft: rgba(225, 29, 72, 0.10);
 
       /* Semantic Category Accents (Light) */
       --cat-def: #2563eb;
@@ -51,6 +55,7 @@
       --dot-p2: #0d9488;
       --dot-p3: #d97706;
       --dot-p4: #7c3aed;
+      --dot-lab: #e11d48;
 
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
       --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
@@ -83,6 +88,10 @@
       --accent-primary: #60a5fa;
       --accent-primary-soft: rgba(96, 165, 250, 0.15);
 
+      /* Practical Lab Accent (Dark) */
+      --accent-lab: #fb7185;
+      --accent-lab-soft: rgba(251, 113, 133, 0.16);
+
       /* Semantic Category Accents (Dark) */
       --cat-def: #60a5fa;
       --cat-def-soft: rgba(96, 165, 250, 0.15);
@@ -99,6 +108,7 @@
       --dot-p2: #2dd4bf;
       --dot-p3: #fbbf24;
       --dot-p4: #c084fc;
+      --dot-lab: #fb7185;
 
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
       --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.35);
@@ -122,7 +132,72 @@
     a { color: inherit; text-decoration: none; }
 
     /* ==========================================================================
-       2. STICKY TOP NAVIGATION BAR
+       2. STANDARDIZED INLINE SVG ICONS & FLOATING TOOLTIP
+       ========================================================================== */
+    .std-icon {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: -1.5px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ch11-tooltip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 120;
+      max-width: 280px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      box-shadow: var(--shadow-lg);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 130ms ease, transform 130ms ease;
+    }
+    .ch11-tooltip.visible { opacity: 1; transform: translateY(0); }
+    .ch11-tooltip-meta {
+      display: inline-block;
+      margin-left: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.72;
+    }
+
+    .outbound-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid transparent;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .outbound-chip.mod-lab {
+      color: var(--accent-lab);
+      background: var(--accent-lab-soft);
+      border-color: color-mix(in srgb, var(--accent-lab) 28%, transparent);
+    }
+    .outbound-chip.mod-lab:hover {
+      background: color-mix(in srgb, var(--accent-lab) 20%, transparent);
+    }
+
+    /* ==========================================================================
+       3. STICKY TOP NAVIGATION BAR
        ========================================================================== */
     .topbar {
       position: sticky;
@@ -194,11 +269,22 @@
       font-weight: 600;
     }
 
-    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .nav-pill.lab-link {
+      color: var(--accent-lab);
+      background: var(--accent-lab-soft);
+      border-color: color-mix(in srgb, var(--accent-lab) 28%, transparent);
+      font-weight: 600;
+    }
+    .nav-pill.lab-link:hover {
+      background: color-mix(in srgb, var(--accent-lab) 20%, transparent);
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
     .dot-p1 { background: var(--dot-p1); }
     .dot-p2 { background: var(--dot-p2); }
     .dot-p3 { background: var(--dot-p3); }
     .dot-p4 { background: var(--dot-p4); }
+    .dot-lab { background: var(--dot-lab); }
 
     .toolbar { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
@@ -255,7 +341,7 @@
     }
 
     /* ==========================================================================
-       3. FILTER & SECTION CONTROL BAR
+       4. FILTER & SECTION CONTROL BAR
        ========================================================================== */
     .controls-wrap {
       max-width: 1400px;
@@ -339,7 +425,7 @@
     }
 
     /* ==========================================================================
-       4. RESPONSIVE ATOMIC 3D FLIP-CARD GRID
+       5. RESPONSIVE ATOMIC 3D FLIP-CARD GRID
        ========================================================================== */
     .main-container {
       max-width: 1400px;
@@ -536,7 +622,7 @@
     }
 
     /* ==========================================================================
-       5. SLIDE-OVER DRILL-DOWN DRAWER
+       6. SLIDE-OVER DRILL-DOWN DRAWER
        ========================================================================== */
     .drawer-backdrop {
       position: fixed;
@@ -610,6 +696,13 @@
       padding: 14px;
     }
 
+    .drawer-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     /* Step-by-step Reveal Accordion */
     .reveal-item {
       border: 1px solid var(--border-subtle);
@@ -679,7 +772,7 @@
     }
 
     /* ==========================================================================
-       6. INTERACTIVE SVG LAB MODAL (3 LIVE SANDBOXES)
+       7. INTERACTIVE SVG LAB MODAL (3 LIVE SANDBOXES)
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -822,27 +915,8 @@
     }
 
     /* ==========================================================================
-       7. TOAST & KEYBOARD SHORTCUT FOOTER
+       8. KEYBOARD SHORTCUT FOOTER
        ========================================================================== */
-    .toast {
-      position: fixed;
-      bottom: 46px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--text-primary);
-      color: var(--bg-surface);
-      padding: 9px 16px;
-      border-radius: var(--radius-pill);
-      font-size: 12.5px;
-      font-weight: 500;
-      box-shadow: var(--shadow-lg);
-      z-index: 95;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 220ms ease;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
     .shortcut-footer {
       position: fixed;
       bottom: 0;
@@ -876,7 +950,7 @@
 <body>
 
   <!-- ========================================================================
-       STICKY TOP NAVIGATION BAR
+       STICKY TOP NAVIGATION BAR (Direct Normal Navigation to All Modules & Lab)
        ======================================================================== -->
   <header class="topbar">
     <div class="brand">
@@ -885,25 +959,35 @@
     </div>
 
     <nav class="module-nav" aria-label="Chapter Modules">
-      <a href="index.html" class="nav-pill" data-i18n="navMaster">Master Map</a>
+      <a href="index.html" id="nav-master" class="nav-pill" onclick="syncNavState()" data-i18n="navMaster">Master Map</a>
       <a href="part1.html" class="nav-pill active"><span class="dot dot-p1"></span><span data-i18n="navP1">Part I</span></a>
-      <a href="part2.html" class="nav-pill" onclick="handleSiblingNav(event, 'part2.html')"><span class="dot dot-p2"></span><span data-i18n="navP2">Part II</span></a>
-      <a href="part3.html" class="nav-pill" onclick="handleSiblingNav(event, 'part3.html')"><span class="dot dot-p3"></span><span data-i18n="navP3">Part III</span></a>
-      <a href="part4.html" class="nav-pill" onclick="handleSiblingNav(event, 'part4.html')"><span class="dot dot-p4"></span><span data-i18n="navP4">Part IV</span></a>
+      <a href="part2.html" id="nav-p2" class="nav-pill" onclick="syncNavState()"><span class="dot dot-p2"></span><span data-i18n="navP2">Part II</span></a>
+      <a href="part3.html" id="nav-p3" class="nav-pill" onclick="syncNavState()"><span class="dot dot-p3"></span><span data-i18n="navP3">Part III</span></a>
+      <a href="part4.html" id="nav-p4" class="nav-pill" onclick="syncNavState()"><span class="dot dot-p4"></span><span data-i18n="navP4">Part IV</span></a>
+      <a href="lab_exercise.html?lab=geometric" id="nav-lab" class="nav-pill lab-link" onclick="syncNavState()">
+        <span class="dot dot-lab"></span>
+        <span data-i18n="navLab">Practical Lab</span>
+        <svg class="std-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M9.5 2.5h4v4" /><path d="M13.5 2.5L7 9" /><path d="M12 8.5v4a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4" />
+        </svg>
+      </a>
     </nav>
 
     <div class="toolbar">
-      <button class="icon-btn lab-cta" onclick="openLabModal('eps')">
-        <span>⚡</span><span data-i18n="btnLabs">Interactive SVG Labs</span>
+      <button class="icon-btn lab-cta" id="btn-svg-labs" onclick="openLabModal('eps')">
+        <svg class="std-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M6 2.5h4" /><path d="M7 2.5v3.6L3.2 12.2a1 1 0 0 0 .85 1.55h7.9a1 1 0 0 0 .85-1.55L9 6.1V2.5" /><path d="M5 10h6" />
+        </svg>
+        <span data-i18n="btnLabs">SVG Labs</span>
       </button>
-      <button class="icon-btn" onclick="flipAllCards()" title="Flip all visible cards (F)">
+      <button class="icon-btn" id="btn-flip-all" onclick="flipAllCards()">
         <span>⇄</span><span data-i18n="btnFlipAll">Flip All</span>
       </button>
       <div class="segmented" role="group" aria-label="Language Switch">
         <button id="btn-lang-en" class="active" onclick="setGlobalLang('en')">EN</button>
         <button id="btn-lang-vn" onclick="setGlobalLang('vn')">VN</button>
       </div>
-      <button class="icon-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode (T)">
+      <button class="icon-btn" id="btn-theme" onclick="toggleTheme()">
         <span id="theme-icon">☾</span>
       </button>
     </div>
@@ -962,7 +1046,7 @@
   </aside>
 
   <!-- ========================================================================
-       INTERACTIVE SVG LAB MODAL (3 LIVE SANDBOXES)
+       INTERACTIVE SVG LAB MODAL (3 LIVE SANDBOXES + OUTBOUND FULL STUDIO LINK)
        ======================================================================== -->
   <div class="modal-backdrop" id="lab-modal" onclick="if(event.target===this) closeLabModal()">
     <div class="modal-window">
@@ -971,7 +1055,10 @@
           <span class="brand-badge">LABS</span>
           <strong data-i18n="labModalHeading">Part I — Interactive SVG Laboratories</strong>
         </div>
-        <button class="icon-btn" onclick="closeLabModal()">✕</button>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <a href="lab_exercise.html?lab=geometric" id="modal-full-lab-link" class="outbound-chip mod-lab" onclick="syncNavState()"></a>
+          <button class="icon-btn" onclick="closeLabModal()">✕</button>
+        </div>
       </div>
 
       <div class="lab-tabs">
@@ -1050,7 +1137,7 @@
           <div class="lab-controls">
             <div class="ctrl-group">
               <label class="ctrl-label"><span data-i18n="lblMode">Lab Mode</span></label>
-              <select class="lab-select" id="model-mode" onchange="renderModelLab()">
+              <select class="lab-select" id="model-mode" onchange="renderModelLab(); updateModalFullLabLink();">
                 <option value="ball">Bouncing Ball (Geometric Series)</option>
                 <option value="cobweb">Recursive Cobweb: aₙ₊₁ = ½(aₙ + c)</option>
               </select>
@@ -1086,8 +1173,8 @@
     </div>
   </div>
 
-  <!-- TOAST -->
-  <div class="toast" id="toast"></div>
+  <!-- FLOATING TOOLTIP -->
+  <div class="ch11-tooltip" id="ch11-tooltip" role="tooltip" aria-hidden="true"></div>
 
   <!-- KEYBOARD SHORTCUT FOOTER -->
   <footer class="shortcut-footer">
@@ -1102,8 +1189,11 @@
        ======================================================================== -->
   <script>
     /* ------------------------------------------------------------------------
-       1. UI STRINGS (BILINGUAL CHROME)
+       1. STANDARDIZED INLINE SVG ICONS & UI STRINGS (BILINGUAL CHROME)
        ------------------------------------------------------------------------ */
+    const ICON_MODULE = `<svg class="std-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4"/><path d="M13.5 2.5L7 9"/><path d="M12 8.5v4a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4"/></svg>`;
+    const ICON_LAB = `<svg class="std-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5h4"/><path d="M7 2.5v3.6L3.2 12.2a1 1 0 0 0 .85 1.55h7.9a1 1 0 0 0 .85-1.55L9 6.1V2.5"/><path d="M5 10h6"/></svg>`;
+
     const UI = {
       en: {
         partTitle: "Part I: Foundations (11.1 – 11.2)",
@@ -1112,7 +1202,8 @@
         navP2: "Part II",
         navP3: "Part III",
         navP4: "Part IV",
-        btnLabs: "Interactive SVG Labs",
+        navLab: "Practical Lab",
+        btnLabs: "SVG Labs",
         btnFlipAll: "Flip All",
         secAll: "All Part I",
         sec111: "11.1 Sequences",
@@ -1125,6 +1216,7 @@
         catExc: "Exercises",
         drillDown: "Drill Down →",
         openLab: "SVG Lab ⚡",
+        fullLabStudio: "Open Full Lab Studio",
         labModalHeading: "Part I — Interactive SVG Laboratories",
         labTab1: "1A. ε-N Sequence Sandbox (11.1)",
         labTab2: "1B. Dual-Sequence {aₙ} vs {sₙ} (11.2)",
@@ -1135,7 +1227,15 @@
         kbdLang: "EN / VN",
         kbdFlip: "Flip All",
         kbdTheme: "Theme",
-        kbdEsc: "Close Drawer / Lab"
+        kbdEsc: "Close Drawer / Lab",
+        tipMaster: "Return to Chapter 11 Master Mindmap (index.html)",
+        tipP2: "Open Part II: Convergence Tests 11.3–11.7 (part2.html)",
+        tipP3: "Open Part III: Power & Taylor Series 11.8–11.11+ (part3.html)",
+        tipP4: "Open Part IV: Trigonometric & Fourier Series 11.12+ (part4.html)",
+        tipLab: "Open Interactive Practical Exercise Lab — Geometric & Chaos (lab_exercise.html)",
+        tipSvgLabs: "Open built-in Part I SVG sandboxes (ε-N, Dual Sequence, Bouncing Ball)",
+        tipFlipAll: "Flip all visible bilingual cards (Shortcut: F)",
+        tipTheme: "Toggle Light / Dark mode (Shortcut: T)"
       },
       vn: {
         partTitle: "Phần I: Nền tảng (11.1 – 11.2)",
@@ -1144,7 +1244,8 @@
         navP2: "Phần II",
         navP3: "Phần III",
         navP4: "Phần IV",
-        btnLabs: "Phòng thực hành SVG",
+        navLab: "Phòng thực hành",
+        btnLabs: "Lab SVG",
         btnFlipAll: "Lật tất cả",
         secAll: "Tất cả Phần I",
         sec111: "11.1 Dãy số",
@@ -1157,6 +1258,7 @@
         catExc: "Bài tập",
         drillDown: "Chi tiết →",
         openLab: "Mở Lab ⚡",
+        fullLabStudio: "Mở Phòng thực hành đầy đủ",
         labModalHeading: "Phần I — Phòng thực hành SVG tương tác",
         labTab1: "1A. Hộp cát ε-N Dãy số (11.1)",
         labTab2: "1B. Chuỗi kép {aₙ} vs {sₙ} (11.2)",
@@ -1167,7 +1269,15 @@
         kbdLang: "EN / VN",
         kbdFlip: "Lật tất cả",
         kbdTheme: "Sáng / Tối",
-        kbdEsc: "Đóng ngăn / Lab"
+        kbdEsc: "Đóng ngăn / Lab",
+        tipMaster: "Quay lại Sơ đồ tổng thể Chương 11 (index.html)",
+        tipP2: "Mở Phần II: Các tiêu chuẩn hội tụ 11.3–11.7 (part2.html)",
+        tipP3: "Mở Phần III: Chuỗi lũy thừa & Taylor 11.8–11.11+ (part3.html)",
+        tipP4: "Mở Phần IV: Chuỗi lượng giác & Fourier 11.12+ (part4.html)",
+        tipLab: "Mở Phòng thực hành tương tác — Chuỗi hình học & Hỗn loạn (lab_exercise.html)",
+        tipSvgLabs: "Mở các hộp mô phỏng SVG tích hợp của Phần I",
+        tipFlipAll: "Lật tất cả các thẻ song ngữ đang hiển thị (Phím tắt: F)",
+        tipTheme: "Chuyển chế độ Sáng / Tối (Phím tắt: T)"
       }
     };
 
@@ -1701,20 +1811,89 @@
     ];
 
     /* ------------------------------------------------------------------------
-       3. STATE & PERSISTENCE
+       3. STATE, URL DEEP-LINK PARSING (?sec=11.x & ?lang=en|vn) & PERSISTENCE
        ------------------------------------------------------------------------ */
+    const VALID_SECS = ['all', '11.1', '11.2'];
+
+    function readInitialLang() {
+      const qs = new URLSearchParams(window.location.search);
+      const qLang = qs.get('lang');
+      if (qLang === 'en' || qLang === 'vn') return qLang;
+      return localStorage.getItem('ch11_lang') || 'en';
+    }
+
+    function readInitialSection() {
+      const qs = new URLSearchParams(window.location.search);
+      const raw = (qs.get('sec') || window.location.hash.replace(/^#/, '') || '').trim();
+      return VALID_SECS.includes(raw) ? raw : 'all';
+    }
+
     let state = {
       theme: localStorage.getItem('ch11_theme') || 'light',
-      lang: localStorage.getItem('ch11_lang') || 'en',
-      secFilter: 'all',
+      lang: readInitialLang(),
+      secFilter: readInitialSection(),
       catFilter: 'all',
       drawerCardId: null,
       drawerLang: 'en',
       activeLab: 'eps'
     };
 
+    function syncNavState(explicitLang = null, event = null) {
+      if (event) event.stopPropagation();
+      localStorage.setItem('ch11_lang', explicitLang || state.lang);
+      localStorage.setItem('ch11_theme', state.theme);
+    }
+
+    function buildHref(file, params = {}) {
+      const qs = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => { if (v) qs.set(k, v); });
+      const str = qs.toString();
+      return str ? `${file}?${str}` : file;
+    }
+
     /* ------------------------------------------------------------------------
-       4. INLINE MINI SPARK SVGs & DRAWER SVGs
+       4. FLOATING TOOLTIP ENGINE
+       ------------------------------------------------------------------------ */
+    (function initTooltips() {
+      let el = null;
+      const getEl = () => el || (el = document.getElementById('ch11-tooltip'));
+
+      function show(target) {
+        const text = target.getAttribute('data-tip');
+        if (!text) return;
+        const tip = getEl();
+        const langTag = target.getAttribute('data-tip-lang');
+        tip.innerHTML = langTag
+          ? `${text}<span class="ch11-tooltip-meta">[${langTag.toUpperCase()}]</span>`
+          : text;
+        tip.classList.add('visible');
+        tip.setAttribute('aria-hidden', 'false');
+
+        const rect = target.getBoundingClientRect();
+        const tRect = tip.getBoundingClientRect();
+        const left = Math.max(10, Math.min(window.innerWidth - tRect.width - 10, rect.left + (rect.width - tRect.width) / 2));
+        let top = rect.top - tRect.height - 8;
+        if (top < 8) top = rect.bottom + 8;
+        tip.style.left = `${left.toFixed(1)}px`;
+        tip.style.top = `${top.toFixed(1)}px`;
+      }
+
+      function hide() {
+        const tip = getEl();
+        if (!tip) return;
+        tip.classList.remove('visible');
+        tip.setAttribute('aria-hidden', 'true');
+      }
+
+      document.addEventListener('mouseover', e => { const t = e.target.closest('[data-tip]'); if (t) show(t); });
+      document.addEventListener('mouseout', e => { const t = e.target.closest('[data-tip]'); if (t && !t.contains(e.relatedTarget)) hide(); });
+      document.addEventListener('focusin', e => { const t = e.target.closest('[data-tip]'); if (t) show(t); });
+      document.addEventListener('focusout', e => { if (e.target.closest('[data-tip]')) hide(); });
+      window.addEventListener('scroll', hide, true);
+    })();
+
+    /* ------------------------------------------------------------------------
+       5. INLINE MINI SPARK SVGs & DRAWER SVGs
        ------------------------------------------------------------------------ */
     function getSparkSVG(type, large = false) {
       const h = large ? 130 : 44;
@@ -1792,7 +1971,7 @@
           { n: 1, col: blue }, { n: 1, col: green }, { n: 2, col: violet }, { n: 4, col: blue }
         ];
         let x = 12, rects = '';
-        blocks.forEach((b, bi) => {
+        blocks.forEach((b) => {
           const bw = (w - 24) / 4 - 4;
           rects += `<rect x="${x}" y="10" width="${bw}" height="${h-20}" rx="4" fill="${b.col}" fill-opacity="0.18" stroke="${b.col}" stroke-width="1.2" />`;
           if (large) rects += `<text x="${x + bw/2}" y="${h/2 + 4}" text-anchor="middle" fill="${b.col}" font-size="11" font-family="monospace">≥ 1/2</text>`;
@@ -1820,7 +1999,7 @@
     }
 
     /* ------------------------------------------------------------------------
-       5. RENDER ATOMIC BILINGUAL CARDS GRID
+       6. RENDER ATOMIC BILINGUAL CARDS GRID
        ------------------------------------------------------------------------ */
     function renderCards() {
       const grid = document.getElementById('cards-grid');
@@ -1894,9 +2073,23 @@
       document.querySelectorAll('#cards-grid .flip-card').forEach(c => c.classList.toggle('is-flipped'));
     }
 
-    function setSectionFilter(sec) {
-      state.secFilter = sec;
-      document.querySelectorAll('.sec-tab').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+    function setSectionFilter(sec, syncUrl = true) {
+      const normalized = VALID_SECS.includes(sec) ? sec : 'all';
+      state.secFilter = normalized;
+      document.querySelectorAll('.sec-tab').forEach(b => b.classList.toggle('active', b.dataset.sec === normalized));
+      if (syncUrl) {
+        try {
+          const url = new URL(window.location.href);
+          if (normalized === 'all') {
+            url.searchParams.delete('sec');
+            url.hash = '';
+          } else {
+            url.searchParams.set('sec', normalized);
+            url.hash = normalized;
+          }
+          window.history.replaceState(null, '', url.toString());
+        } catch (err) { /* ignore under file:// or restricted origins */ }
+      }
       renderCards();
     }
 
@@ -1907,7 +2100,7 @@
     }
 
     /* ------------------------------------------------------------------------
-       6. SLIDE-OVER DRILL-DOWN DRAWER
+       7. SLIDE-OVER DRILL-DOWN DRAWER (With Direct Practical Lab Deep Link)
        ------------------------------------------------------------------------ */
     function openDrawer(cardId, lang) {
       state.drawerCardId = cardId;
@@ -1953,9 +2146,15 @@
         </div>
       `).join('');
 
-      const labCTA = card.lab
-        ? `<button class="icon-btn lab-cta" style="align-self:flex-start;" onclick="closeDrawer(); openLabModal('${card.lab.tab}', '${card.lab.preset}')">⚡ ${L === 'en' ? 'Launch Related SVG Lab' : 'Mở Phòng thực hành SVG'}</button>`
+      const localLabCTA = card.lab
+        ? `<button class="icon-btn lab-cta" onclick="closeDrawer(); openLabModal('${card.lab.tab}', '${card.lab.preset}')">⚡ ${L === 'en' ? 'Open Built-In SVG Lab' : 'Mở Lab SVG tại đây'}</button>`
         : '';
+
+      const studioLabKey = card.sec === '11.1' ? 'playground' : 'geometric';
+      const studioHref = buildHref('lab_exercise.html', { lab: studioLabKey, lang: L });
+      const studioTip = L === 'en'
+        ? (studioLabKey === 'playground' ? 'Open Lab 05 · Formula & Chaos Playground (lab_exercise.html)' : 'Open Lab 01 · Geometric & Bouncing Ball (lab_exercise.html)')
+        : (studioLabKey === 'playground' ? 'Mở Lab 05 · Công thức & Hỗn loạn Logistic (lab_exercise.html)' : 'Mở Lab 01 · Chuỗi hình học & Bóng nảy (lab_exercise.html)');
 
       const body = document.getElementById('drawer-body');
       body.innerHTML = `
@@ -1966,14 +2165,19 @@
         </div>
         ${d.note ? `<div class="lecturer-note">${d.note}</div>` : ''}
         ${revealsHTML}
-        ${labCTA}
+        <div class="drawer-cta-row">
+          ${localLabCTA}
+          <a href="${studioHref}" class="outbound-chip mod-lab" onclick="syncNavState('${L}', event)" data-tip="${studioTip}" data-tip-lang="${L}">
+            ${ICON_LAB}<span>${UI[L].fullLabStudio}</span>${ICON_MODULE}
+          </a>
+        </div>
       `;
 
       renderMathIn(document.getElementById('drawer'));
     }
 
     /* ------------------------------------------------------------------------
-       7. INTERACTIVE SVG LAB MODAL (3 LIVE SANDBOXES)
+       8. INTERACTIVE SVG LAB MODAL (3 LIVE SANDBOXES)
        ------------------------------------------------------------------------ */
     function openLabModal(tab = 'eps', preset = null) {
       document.getElementById('lab-modal').classList.add('open');
@@ -1983,6 +2187,7 @@
         if (tab === 'dual') document.getElementById('dual-preset').value = preset;
         if (tab === 'model') document.getElementById('model-mode').value = preset;
       }
+      updateModalFullLabLink();
       renderActiveLab();
     }
 
@@ -1994,7 +2199,22 @@
       state.activeLab = tab;
       document.querySelectorAll('.lab-tab').forEach(b => b.classList.toggle('active', b.dataset.lab === tab));
       document.querySelectorAll('.lab-panel').forEach(p => p.classList.toggle('active', p.id === `lab-panel-${tab}`));
+      updateModalFullLabLink();
       renderActiveLab();
+    }
+
+    function updateModalFullLabLink() {
+      const link = document.getElementById('modal-full-lab-link');
+      if (!link) return;
+      const L = state.lang;
+      const modelMode = document.getElementById('model-mode') ? document.getElementById('model-mode').value : 'ball';
+      const targetLab = (state.activeLab === 'eps' || (state.activeLab === 'model' && modelMode === 'cobweb')) ? 'playground' : 'geometric';
+      link.href = buildHref('lab_exercise.html', { lab: targetLab, lang: L });
+      link.innerHTML = `${ICON_LAB}<span>${UI[L].fullLabStudio}</span>${ICON_MODULE}`;
+      link.setAttribute('data-tip', L === 'en'
+        ? `Open full interactive studio in lab_exercise.html (lab=${targetLab})`
+        : `Mở phòng thực hành đầy đủ trong lab_exercise.html (lab=${targetLab})`);
+      link.setAttribute('data-tip-lang', L);
     }
 
     function renderActiveLab() {
@@ -2029,7 +2249,6 @@
         Nreq = Math.floor(1 / (eps * eps));
         for (let n = 1; n <= Nmax; n++) vals.push(Math.sin(n) / Math.sqrt(n));
       } else {
-        // Geometric r^n
         if (Math.abs(r) < 1) {
           L = 0;
           Nreq = r === 0 ? 0 : Math.max(0, Math.floor(Math.log(eps) / Math.log(Math.abs(r))));
@@ -2062,7 +2281,6 @@
       const blue = s.getPropertyValue('--cat-def').trim();
       const green = s.getPropertyValue('--cat-thm').trim();
       const rose = s.getPropertyValue('--cat-exc').trim();
-      const muted = s.getPropertyValue('--text-muted').trim();
 
       let out = `<line x1="${padL}" y1="${mapY(0)}" x2="${w-padR}" y2="${mapY(0)}" stroke="${border}" stroke-width="1" />
                  <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="${border}" stroke-width="1" />`;
@@ -2234,7 +2452,6 @@
           <circle cx="${padL + 10}" cy="${mapY(H)}" r="5" fill="${amber}" />
         `;
       } else {
-        // Cobweb for a_{n+1} = 0.5*(a_n + c)
         const a1 = parseFloat(document.getElementById('model-slider-a1').value);
         const c = parseFloat(document.getElementById('model-slider-c').value);
         document.getElementById('model-val-a1').textContent = a1.toFixed(1);
@@ -2272,11 +2489,37 @@
     }
 
     /* ------------------------------------------------------------------------
-       8. THEME, LANGUAGE, NAVIGATION & SHORTCUTS
+       9. OUTBOUND LINKS, THEME, LANGUAGE & KEYBOARD SHORTCUTS
        ------------------------------------------------------------------------ */
+    function updateNavLinksAndTips() {
+      const L = state.lang;
+      const S = UI[L];
+
+      const map = [
+        { id: 'nav-master', href: buildHref('index.html', { lang: L }), tip: S.tipMaster, lang: L },
+        { id: 'nav-p2', href: buildHref('part2.html', { lang: L }), tip: S.tipP2, lang: L },
+        { id: 'nav-p3', href: buildHref('part3.html', { lang: L }), tip: S.tipP3, lang: L },
+        { id: 'nav-p4', href: buildHref('part4.html', { lang: L }), tip: S.tipP4, lang: L },
+        { id: 'nav-lab', href: buildHref('lab_exercise.html', { lab: 'geometric', lang: L }), tip: S.tipLab, lang: L }
+      ];
+      map.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (!el) return;
+        el.href = item.href;
+        el.setAttribute('data-tip', item.tip);
+        el.setAttribute('data-tip-lang', item.lang);
+      });
+
+      document.getElementById('btn-svg-labs').setAttribute('data-tip', S.tipSvgLabs);
+      document.getElementById('btn-flip-all').setAttribute('data-tip', S.tipFlipAll);
+      document.getElementById('btn-theme').setAttribute('data-tip', S.tipTheme);
+      updateModalFullLabLink();
+    }
+
     function setGlobalLang(lang) {
       state.lang = lang;
       localStorage.setItem('ch11_lang', lang);
+      document.documentElement.lang = lang === 'vn' ? 'vi' : 'en';
       document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
       document.getElementById('btn-lang-vn').classList.toggle('active', lang === 'vn');
 
@@ -2285,6 +2528,7 @@
         if (UI[lang][k]) el.textContent = UI[lang][k];
       });
 
+      updateNavLinksAndTips();
       renderCards();
       if (document.getElementById('drawer').classList.contains('open')) {
         state.drawerLang = lang;
@@ -2307,16 +2551,6 @@
       if (document.getElementById('lab-modal').classList.contains('open')) renderActiveLab();
     }
 
-    function handleSiblingNav(e, href) {
-      e.preventDefault();
-      const toast = document.getElementById('toast');
-      toast.textContent = state.lang === 'en'
-        ? `${href} will connect seamlessly once generated in the next phase.`
-        : `Tệp ${href} sẽ tự động kết nối sau khi được tạo ở bước tiếp theo.`;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 3200);
-    }
-
     function renderMathIn(el) {
       if (typeof renderMathInElement === 'function') {
         renderMathInElement(el, {
@@ -2329,6 +2563,18 @@
       }
     }
 
+    // Cross-tab language & theme sync
+    window.addEventListener('storage', e => {
+      if (e.key === 'ch11_theme' && e.newValue) { state.theme = e.newValue; applyTheme(); }
+      if (e.key === 'ch11_lang' && e.newValue && e.newValue !== state.lang) { setGlobalLang(e.newValue); }
+    });
+
+    // React to in-page hash changes (#11.1 / #11.2)
+    window.addEventListener('hashchange', () => {
+      const h = window.location.hash.replace(/^#/, '');
+      if (VALID_SECS.includes(h)) setSectionFilter(h, false);
+    });
+
     document.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       const k = e.key.toLowerCase();
@@ -2340,6 +2586,7 @@
 
     window.addEventListener('load', () => {
       applyTheme();
+      setSectionFilter(state.secFilter, false);
       setGlobalLang(state.lang);
       setTimeout(() => renderMathIn(document.body), 250);
     });
